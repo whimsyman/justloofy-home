@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steven • justloofy.dev</title>
+  <meta name="description" content="I’m Steven, a developer building desktop apps, Minecraft mods and tools for the web. Explore Capflare, Whimsy Mods, Orbit, Tidepool and Xenon.">
+  <meta name="theme-color" content="#090917">
+  <link rel="canonical" href="https://justloofy.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://justloofy.dev/">
+  <meta property="og:title" content="Steven • justloofy.dev">
+  <meta property="og:description" content="My desktop apps, Minecraft mods and web projects, all in one place.">
+  <link rel="icon" href="assets/cat.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'day') document.documentElement.dataset.theme = 'day';
+      if (localStorage.getItem('view') === 'list') document.documentElement.dataset.view = 'list';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#projects">Skip to projects</a>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.5 4.5 6 6m12 12 1.5 1.5m0-15L18 6M6 18l-1.5 1.5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.2 9.2 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/></symbol>
+  </svg>
+
+  <header id="home">
+    <div class="skyline" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="wrap">
+      <div class="bar">
+        <a class="brand" href="#home" aria-label="justloofy.dev home">
+          <img src="assets/cat.svg" width="40" height="35" alt="">
+          <span>justloofy<span class="accent">.dev</span></span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#home" aria-current="location">Home</a>
+          <a href="#projects">Projects</a>
+          <a href="#about">About</a>
+        </nav>
+        <div class="controls" hidden>
+          <button type="button" id="music" aria-label="Play music • Lanterns" title="Play music • Lanterns" aria-pressed="false">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></svg>
+          </button>
+          <audio loop preload="none" src="assets/lanterns.mp3"></audio>
+          <span id="music-status" class="sr-only" role="status"></span>
+          <button type="button" id="theme" aria-label="Switch to day theme">
+            <svg class="icon" aria-hidden="true"><use href="#sun"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="intro">
+        <h1>Hey, I’m <span class="accent">Steven</span><svg class="sparkles" viewBox="0 0 34 36" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#ffcc65" d="M11 8h3v6h3v4h3v2h5v3h-5v2h-3v4h-3v6h-3v-6H8v-4H5v-2H0v-3h5v-2h3v-4h3z"/>
+          <path fill="#fff1aa" d="M11 15h3v4h3v2h2v1h-2v2h-3v4h-3v-4H8v-2H6v-1h2v-2h3z"/>
+          <path fill="#ffe091" d="M26 0h2v4h2v2h4v2h-4v2h-2v4h-2v-4h-2V8h-4V6h4V4h2z"/>
+        </svg></h1>
+        <p>Just a dude with a computer.<br>I build apps, tools, and Minecraft mods.</p>
+        <div class="actions">
+          <a class="button primary" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="button secondary" href="https://github.com/whimsyman" target="_blank" rel="noopener">
+            <span class="github" aria-hidden="true"></span>GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">
+          <svg class="pixel" viewBox="0 0 32 28" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#8965d6" d="M0 3h2V1h10v2h2v2h14v2h2v6h2v4h-2v6h-2v2h-2v2H2v-2H0Z"/>
+            <path fill="#c6abff" d="M2 3h10v2h2v2h14v6H6v4H4v6H2z"/>
+            <path fill="#f1eaff" d="M5 10h21v4H5z"/>
+            <path fill="#b293fa" d="M6 13h26v4h-2v6h-2v2H4v-6h2z"/>
+            <path fill="#d8c4ff" d="M6 13h26v2H6z"/>
+          </svg>
+          Projects
+        </h2>
+        <div role="group" aria-label="Project layout" class="view" hidden>
+          <button type="button" data-layout="grid" aria-label="Grid view" title="Grid view" aria-pressed="true">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>
+          </button>
+          <button type="button" data-layout="list" aria-label="List view" title="List view" aria-pressed="false">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.25M3 12h.25M3 19h.25"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul class="projects">
+        <li>
+          <a class="card" href="https://capflare.justloofy.dev/" target="_blank" rel="noopener">
+            <span class="landscape flare" aria-hidden="true"></span>
+            <div>
+              <h3>Capflare</h3>
+              <p>Spot volume spikes and price moves in micro-cap crypto markets.</p>
+            </div>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://mods.justloofy.dev/" target="_blank" rel="noopener">
+            <span class="landscape mods" aria-hidden="true"></span>
+            <div>
+              <h3>Whimsy Mods</h3>
+              <p>Browse my Minecraft mods and find downloads for your game version.</p>
+            </div>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://orbit.justloofy.dev/" target="_blank" rel="noopener">
+            <span class="landscape orbit" aria-hidden="true"></span>
+            <div>
+              <h3>Orbit</h3>
+              <p>Create Solana tokens and follow live markets from your desktop.</p>
+            </div>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://tidepool.justloofy.dev/" target="_blank" rel="noopener">
+            <span class="landscape tidepool" aria-hidden="true"></span>
+            <div>
+              <h3>Tidepool</h3>
+              <p>Track Solana wallets, check balances, and explore charts in one desktop app.</p>
+            </div>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://xenon.justloofy.dev/" target="_blank" rel="noopener">
+            <span class="landscape xenon" aria-hidden="true"></span>
+            <div>
+              <h3>Xenon</h3>
+              <p>Learn to code in nine languages with short lessons and exercises that test your code.</p>
+            </div>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <section id="about" aria-labelledby="about-title">
+      <div class="about-copy">
+        <h2 id="about-title">About me</h2>
+        <p>I’m Steven, also known as <a href="https://github.com/whimsyman" target="_blank" rel="noopener">@whimsyman</a>. I like working at both ends of the stack, from low-level C++ libraries to cozy little desktop apps.</p>
+        <p>Some of my smaller projects include a weather app, a calendar, and a timer for my own desktop.</p>
+        <div class="profiles">
+          <a href="https://github.com/whimsyman" target="_blank" rel="noopener"><span class="github" aria-hidden="true"></span>GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="https://www.youtube.com/@whimsy200" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" fill-rule="evenodd" d="M2 5Q3 4 12 4t10 1q2 1 2 7t-2 7q-1 1-10 1T2 19Q0 18 0 12t2-7Zm8 3.3v7.4L16.4 12Z"/></svg>YouTube <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <span class="landscape portrait" aria-hidden="true"></span>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>© <span id="year">2026</span> justloofy.dev</span>
+    <a href="#home">Back to top <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+  </footer>
+</body>
+</html>
