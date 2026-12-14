@@ -123,7 +123,7 @@ header::after {
   z-index: -1;
   inset: 0;
   background: linear-gradient(to top, var(--bg), transparent 19%),
-    linear-gradient(90deg, var(--sky) 0%, color-mix(in srgb, var(--sky) 65%, transparent) 29%, transparent 58%);
+    linear-gradient(90deg, var(--sky) 0%, color-mix(in srgb, var(--sky) 72%, transparent) 31%, transparent 57%);
 }
 .skyline i {
   position: absolute;
@@ -205,6 +205,7 @@ h1 {
   margin-left: -.045em;
 }
 .sparkles { width: .51em; margin: 0 0 .31em .16em; }
+[data-theme="day"] .sparkles { filter: saturate(1.8) drop-shadow(0 1px 0 #a45418); }
 .intro p {
   font-size: clamp(1.14rem, 1.5vw, 1.37rem);
   line-height: 1.56;
@@ -272,9 +273,9 @@ h2 {
 .projects li { grid-column: span 2; }
 .projects li:nth-last-child(-n+2) { grid-column: span 3; }
 .card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0;
+  grid-template-rows: auto 1fr;
   background-color: var(--panel);
   box-shadow: inset 0 0 0 1px var(--line);
   height: 100%;
@@ -311,14 +312,16 @@ h2 {
 .mods, .tidepool, .portrait { --x: 99.65%; }
 .orbit, .tidepool { --y: 50%; }
 .xenon, .portrait { --y: 99.6%; }
-.card .landscape { height: clamp(138px, 11.7vw, 170px); }
+.card .landscape { height: clamp(138px, 11.7vw, 170px); grid-column: 1 / -1; }
+.card .xenon::before, .card .tidepool::before {
+  /* Keep the centerpieces in view even on wider banners. */
+  top: max(50%, 18.65cqw);
+}
 .card:hover .landscape::before { scale: 1.045; }
 .card div { padding: 19px 23px 24px; }
 .card .icon {
-  position: absolute;
-  bottom: auto;
-  top: calc(clamp(138px, 11.7vw, 170px) + 23px);
-  right: 20px;
+  justify-self: end;
+  margin: 23px 20px 0 0;
   color: var(--muted);
   width: 22px;
   height: 22px;
@@ -328,10 +331,10 @@ h2 {
 h3 { font-weight: 630; font-size: 1.46rem; letter-spacing: -.022em; line-height: 1.3; padding-right: 26px; }
 .card p { margin-top: 7px; color: var(--muted); font-size: .99rem; line-height: 1.52; }
 [data-view="list"] .projects { display: flex; flex-direction: column; gap: 12px; }
-[data-view="list"] .card { flex-direction: row; align-items: center; padding: 14px; }
+[data-view="list"] .card { display: flex; align-items: center; padding: 14px; }
 [data-view="list"] .landscape:not(.portrait) { width: 17%; height: 80px; border-radius: 10px; }
 [data-view="list"] .card div { padding: 0 20px; }
-[data-view="list"] .card .icon { position: static; margin: 0 12px 0 auto; }
+[data-view="list"] .card .icon { margin: 0 12px 0 auto; }
 [data-view="list"] h3 { font-size: 1.3rem; padding: 0; }
 [data-view="list"] .card p { margin-top: 3px; }
 
@@ -362,17 +365,17 @@ footer .icon { transform: rotate(180deg); }
 @media (min-width: 1700px) {
   .skyline { background-size: min(100%, 1980px) auto; background-position: center 55%; }
   header::after { background: linear-gradient(to top, var(--bg), transparent 20%),
-    linear-gradient(90deg, var(--sky) calc(50% - 940px), transparent 52%, transparent calc(50% + 730px), var(--sky) calc(50% + 985px)); }
+    linear-gradient(90deg, var(--sky) calc(50% - 960px), color-mix(in srgb, var(--sky) 72%, transparent) calc(50% - 270px), transparent calc(50% + 180px), transparent calc(50% + 730px), var(--sky) calc(50% + 985px)); }
 }
 @media (max-width: 1080px) {
   :root { --wrap: 89%; }
   .card div { padding: 16px 18px 20px; }
-  .card .icon { right: 15px; top: 158px; }
+  .card .icon { margin: 20px 15px 0 0; }
   .card p { font-size: .94rem; }
-  .skyline { background-position-x: 58%; }
+  .skyline { background-position-x: 62%; }
   header::after {
     background: linear-gradient(to top, var(--bg), transparent 20%),
-      linear-gradient(90deg, var(--sky) 0%, color-mix(in srgb, var(--sky) 75%, transparent) 31%, transparent 63%);
+      linear-gradient(90deg, var(--sky) 0%, color-mix(in srgb, var(--sky) 79%, transparent) 38%, transparent 65%);
   }
 }
 @media (max-width: 900px) {
@@ -383,13 +386,18 @@ footer .icon { transform: rotate(180deg); }
   .button { height: 46px; padding-inline: 18px; font-size: .95rem; }
   .projects li, .projects li:nth-last-child(-n+2) { grid-column: span 3; }
   .projects li:last-child { grid-column: 1 / -1; }
+  .card .xenon { height: 21vw; }
   #about { gap: 5%; }
   .about-copy p { font-size: 1rem; }
   .brand { font-size: 1.32rem; }
   .brand img { width: 33px; }
 }
 @media (max-width: 740px) {
-  .skyline { background-position-x: 64%; }
+  .skyline { background-position-x: 69%; }
+  header::after {
+    background: linear-gradient(to top, var(--bg), transparent 20%),
+      linear-gradient(90deg, var(--sky) 0%, color-mix(in srgb, var(--sky) 81%, transparent) 42%, transparent 68%);
+  }
   .intro { min-height: 320px; }
   .intro p { font-size: 1rem; }
   .controls { gap: 0; }
@@ -428,7 +436,7 @@ footer .icon { transform: rotate(180deg); }
   .section-head { margin-bottom: 18px; }
   .projects { display: flex; flex-direction: column; }
   .card .landscape { height: clamp(140px, 39vw, 210px); }
-  .card .icon { top: calc(clamp(140px, 39vw, 210px) + 21px); right: 19px; }
+  .card .icon { margin: 21px 19px 0 0; }
   .card div { padding: 17px 20px 22px; }
   .card p { font-size: 1rem; margin-top: 6px; }
   [data-view="list"] .card { padding: 13px; }
