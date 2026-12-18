@@ -21,7 +21,7 @@ function showTheme() {
   const night = root.dataset.theme === 'night';
   theme.querySelector('use').setAttribute('href', night ? '#sun' : '#moon');
   label(theme, night ? 'Switch to day theme' : 'Switch to night theme');
-  document.querySelector('meta[name="theme-color"]').content = night ? '#090917' : '#f7f6ff';
+  document.querySelector('meta[name="theme-color"]').content = night ? '#101013' : '#faf9fc';
 }
 
 theme.addEventListener('click', () => {
@@ -68,3 +68,28 @@ track.addEventListener('pause', showPlayback);
 document.querySelector('.controls').hidden = false;
 document.querySelector('.view').hidden = false;
 document.querySelector('#year').textContent = new Date().getFullYear();
+
+const gallery = document.querySelector('.projects');
+const projects = Array.from(gallery.children);
+const sort = document.querySelector('#order');
+const count = document.querySelector('#count');
+count.textContent = projects.length;
+count.hidden = false;
+
+// Keep new additions first, then pair the current sites by visual variety.
+const sequence = ['milo', 'xenon', 'sheets', 'aeris', 'mods', 'tidepool', 'capflare', 'orbit'];
+function rank(card) {
+  const domain = card.querySelector('a').hostname;
+  return sequence.indexOf(domain.replace(/\.justloofy\.dev$/, ''));
+}
+function sortProjects() {
+  const ordered = [...projects];
+  if (sort.value === 'featured') ordered.sort((a, b) => rank(a) - rank(b));
+  if (sort.value === 'name') {
+    ordered.sort((a, b) => a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent));
+  }
+  gallery.replaceChildren(...ordered);
+}
+sort.addEventListener('change', sortProjects);
+sort.parentElement.hidden = false;
+sortProjects();

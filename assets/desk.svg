@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 96" shape-rendering="crispEdges">
+  <title>A purple cat napping on a computer</title>
+  <style>
+    .outline { fill:#302641 }
+    .cream { fill:#ece5ff }
+    .lav { fill:#c6acfb }
+    .shade { fill:#9881c4 }
+    .dark { fill:#665580 }
+    .spark { fill:#cfb1ff }
+    .cursor { animation: blink 1.6s steps(1,end) infinite }
+    @keyframes blink { 50% { opacity:0 } }
+    @media(prefers-reduced-motion:reduce) { .cursor { animation:none } }
+  </style>
+  <!-- Starlight -->
+  <path class="spark" d="M26 23h2v4h3v2h-3v4h-2v-4h-3v-2h3zM135 42h2v3h3v2h-3v3h-2v-3h-3v-2h3zM8 54h2v2H8zM42 12h2v2h-2zM149 62h2v2h-2zM122 14h2v2h-2z"/>
+  <path class="shade" d="M15 39h2v2h-2zM34 42h2v2h-2zM115 53h2v2h-2zM144 30h2v2h-2z"/>
+  <!-- Surface and mouse cord -->
+  <path class="dark" d="M5 83h12v1H5zm15 0h119v1H20zm123 0h8v1h-8zM42 91h49v1H42zm79-2h9v1h-9z"/>
+  <path class="shade" d="M102 71h12v-3h10v2h3v3h-2v2h-7v2h-2v3h-2v-4h2v-2h7v-2h2v-1h-2v-1h-7v3h-14z"/>
+  <!-- Succulent -->
+  <path class="outline" d="M29 62V52h-3v-5h-5v2h-2v6h2v3h-4v-2h-6v7h2v3h4v4h3v12h2v2h14v-2h2V70h2v-5h-4v-3h3v-7h-5v2h-3v5z"/>
+  <path class="lav" d="M27 62h-2v-5h-2v-3h-2v-5h4v4h2zm2 3v-3h3v-4h2v-1h3v4h-3v3h-3v2zM13 58h3v2h4v3h3v2h-5v-2h-3v-2h-2z"/>
+  <path class="shade" d="M23 54h2v4h2v4h2v4h-3v-3h-3zM31 64h4v3h-4zM17 62h3v2h4v2h-4v-2h-3z"/>
+  <path class="cream" d="M19 67h19v3H19zm3 4h14v10H22z"/>
+  <path class="shade" d="M32 67h6v3h-6zm-10 4h14v10h-4v-8H22z"/>
+  <path class="dark" d="M25 75h2v2h-2zm4 0h2v2h-2z"/>
+  <!-- Beige CRT and its stand -->
+  <path class="outline" d="M45 26h2v-2h56v2h4v2h2v38h-2v3h-7v2h5v2h2v9h-2v2H45v-2h-2v-9h2v-2h6v-2h-4v-2h-2z"/>
+  <path class="dark" d="M53 65h46v7H53z"/>
+  <path class="shade" d="M47 27h58v2h2v36h-2v2H47z"/>
+  <path class="cream" d="M47 27h45v2h2v36h-2v2H49v-2h-2z"/>
+  <path fill="#fff9ff" d="M47 27h45v2H49v34h-2z"/>
+  <path class="lav" d="M94 28h11v2H94zm-4 1h4v36h-2v2H49v-2h41z"/>
+  <path class="dark" d="M98 34h2v10h-2zm4 0h2v10h-2zM98 57h2v5h-2zm4 0h2v5h-2z"/>
+  <path class="shade" d="M51 31h37v2h2v26h-2v2H52v-2h-2V33h1z"/>
+  <path fill="#1a1628" d="M54 33h32v2h2v22h-2v2H54v-2h-2V35h2z"/>
+  <path fill="#332945" d="M56 35h27v1H56v2h-1v10h-1V37h2z"/>
+  <path class="lav" d="M61 41h3v2h2v2h2v2h-2v2h-2v2h-3v-3h2v-1h2v-2h-2v-1h-2z"/>
+  <path class="lav cursor" d="M70 49h9v2h-9z"/>
+  <path fill="#8161b6" d="M53 63h4v2h-4zM82 63h6v2h-6z"/>
+  <path class="cream" d="M45 73h60v9H45z"/>
+  <path class="shade" d="M93 73h12v9H93zM45 80h48v2H45z"/>
+  <path class="outline" d="M50 76h3v2h-3zm22 0h17v2H72z"/>
+  <!-- Sleeping cat with a draped tail -->
+  <path class="outline" d="M48 25v-9h2V7h4v2h3v2h8V9h3V7h4v7h3v-2h4v-2h15v2h5v3h4v4h3v4h4v3h2v14h-2v3h-5v-2h-2V30h-4v-3H79v3h-8v-2H61v2h-9v-3h-2v-2z"/>
+  <path class="lav" d="M50 24v-7h2V9h1v2h3v2h10v-2h3V9h1v7h6v-2h4v-2h13v2h5v3h4v4h2v4h4v2h2v12h-2v2h-2v-2h-1V28h-4v-3H78v3h-5v-2H59v2h-5v-3h-3v-1z"/>
+  <path fill="#e4d4ff" d="M52 10h1v2h2v2h-2v3h-1zm4 3h10v2H56zm20 2h4v-2h13v2H81v1h-5z"/>
+  <path fill="#9973d4" d="M52 12h2v2h2v1h-4zm15 2h2v2h-3v-1h1zm5 3h2v4h-2v3h-2v-4h2zM82 12h3v4h-3zm6 0h3v5h-3zm17 17h5v2h-5zm0 6h5v2h-5zM76 23h24v-2h3v4H78v1h-2z"/>
+  <path class="outline" d="M53 19h5v1h-5zm11 0h5v1h-5zm-5 2h3v1h-3zm-2 1h2v1h-2zm5 0h2v1h-2zM52 24h8v1h-8zm18 0h7v1h-7z"/>
+  <path fill="#f596bd" d="M52 21h4v1h-4zm14 0h4v1h-4z"/>
+  <path class="spark" d="M32 16h6v2h-2v2h-2v1h4v2h-6v-3h2v-2h-2zm4-10h7v2h-2v2h-2v1h4v2h-7v-3h2V8h-2z"/>
+  <!-- Keyboard and mouse -->
+  <path class="outline" d="M49 82h57v3h2v5H46v-5h3zm66 1h2v-2h11v2h3v6h-16z"/>
+  <path class="shade" d="M48 87h58v2H48zm69-2h12v2h-12z"/>
+  <path class="cream" d="M51 83h53v2h2v2H48v-2h3zm68 0h8v2h-8z"/>
+  <path class="dark" d="M52 84h3v1h-3zm5 0h3v1h-3zm5 0h3v1h-3zm5 0h3v1h-3zm5 0h3v1h-3zm5 0h3v1h-3zm5 0h3v1h-3zm5 0h3v1h-3zm5 0h3v1h-3zm5 0h4v1h-4zm-34 2h21v1H63zm61-3h1v2h-1z"/>
+</svg>

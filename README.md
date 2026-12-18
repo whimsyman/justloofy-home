@@ -1,18 +1,31 @@
 # [justloofy.dev](https://justloofy.dev/)
 
-Steven’s personal site. Each project opens its live website.
+Steven’s portfolio. The gallery links directly to live websites. Each image is a local screenshot of its destination.
 
-[![Steven’s homepage with a pixel-art cat overlooking the city](assets/art/share.jpg)](https://justloofy.dev/)
+[![Steven and a purple pixel cat sleeping on a computer](assets/share.jpg)](https://justloofy.dev/)
 
-## Local preview
+## Adding a project
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1` in this directory and open [localhost:8000](http://localhost:8000/). There’s no build step.
+Publish a site with GitHub Pages or set the **Website** field in the About section of a public repository owned by `whimsyman`. Give the site a descriptive page title and a short description. The next refresh checks that it serves a live HTTPS page before taking a screenshot. A project appears after its first successful capture.
 
-## Editing
+The refresh skips forks, duplicate URLs, source links, default README pages and unreachable sites. New projects appear first. A change to a repository’s last push time or its website URL triggers a fresh screenshot. A failed recapture keeps the last working image and retries on the next refresh.
 
-- Update the introduction, project cards and profile links in `index.html`.
-- Edit the themes and responsive layouts in `style.css`. The project pictures and About illustration share a two-column, three-row sprite in `assets/art/projects.webp`.
-- `site.js` saves theme and layout preferences locally. The optional instrumental loop, *Lanterns*, only plays on request.
-- All fonts and artwork are served locally. Licenses for Outfit and DM Sans are in `assets/fonts`. The GitHub mark comes from [Simple Icons](https://simpleicons.org/).
+## Development
 
-GitHub Pages publishes the root of `main`. Keep `CNAME` set to `justloofy.dev` when updating the site.
+Run `python3 -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://localhost:8000/). Visitors receive static HTML with links and WebP images. The project list also works with JavaScript disabled.
+
+Use [uv](https://docs.astral.sh/uv/) and installed Google Chrome to test and regenerate the gallery.
+
+```sh
+uv run --python 3.13 --with-requirements scripts/requirements.txt -m unittest discover -s tests
+uv run --python 3.13 --with-requirements scripts/requirements.txt -m scripts.refresh --channel chrome
+```
+
+Add `--force` to retake every screenshot. To use bundled Chromium, run `uv run --python 3.13 --with-requirements scripts/requirements.txt -m playwright install chromium` and omit `--channel chrome`.
+
+- Edit the intro and About section in `index.html`. The two project comments mark the generated section.
+- Change individual titles and descriptions in `scripts/discover.py`. The default copy comes from the page and repository metadata.
+- Edit both themes in `style.css`. The layout, music and sorting controls live in `site.js`.
+- The local fonts are Outfit and DM Sans. See `assets/fonts` for licenses. The GitHub icon comes from [Simple Icons](https://simpleicons.org/).
+
+GitHub Pages serves the root of `main`. Keep `CNAME` set to `justloofy.dev`.
