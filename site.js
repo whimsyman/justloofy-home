@@ -82,14 +82,127 @@ function rank(card) {
   const domain = card.querySelector('a').hostname;
   return sequence.indexOf(domain.replace(/\.justloofy\.dev$/, ''));
 }
+let stopPreviews;
 function sortProjects() {
   const ordered = [...projects];
   if (sort.value === 'featured') ordered.sort((a, b) => rank(a) - rank(b));
   if (sort.value === 'name') {
     ordered.sort((a, b) => a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent));
   }
+  // Moving a frame between DOM nodes restarts its navigation.
+  stopPreviews?.();
   gallery.replaceChildren(...ordered);
+  stopPreviews = watchPreviews();
 }
 sort.addEventListener('change', sortProjects);
 sort.parentElement.hidden = false;
 sortProjects();
+
+// Keep the local snapshot underneath until the actual site has finished loading.
+function watchPreviews() {
+  if (!window.IntersectionObserver || !window.ResizeObserver || navigator.connection?.saveData) return;
+  const active = new Map();
+  const resize = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      const width = target.querySelector('img').getAttribute('width');
+      target.style.setProperty('--scale', contentRect.width / Number(width));
+    }
+  });
+  function release(box) {
+    active.get(box)?.pending?.abort();
+    active.delete(box);
+    resize.unobserve(box);
+    box.querySelectorAll('.live-view').forEach(view => view.remove());
+    box.classList.remove('live');
+  }
+  const visible = new IntersectionObserver(entries => {
+    for (const { target: box, isIntersecting } of entries) {
+      if (!isIntersecting) {
+        release(box);
+      } else if (!active.has(box)) {
+        const state = {};
+        active.set(box, state);
+        resize.observe(box);
+        refreshPreview(box, state);
+      }
+    }
+  }, { rootMargin: '120px 0px' });
+  for (const box of gallery.querySelectorAll('.preview:not([data-poster=""])')) visible.observe(box);
+  function checkVisible() {
+    if (!document.hidden) active.forEach((state, box) => refreshPreview(box, state));
+  }
+  const clock = setInterval(checkVisible, 60000);
+  document.addEventListener('visibilitychange', checkVisible);
+  return () => {
+    clearInterval(clock);
+    document.removeEventListener('visibilitychange', checkVisible);
+    visible.disconnect();
+    resize.disconnect();
+    for (const box of active.keys()) release(box);
+  };
+}
+
+async function refreshPreview(box, state) {
+  if (state.pending || document.hidden) return;
+  const link = box.closest('a');
+  const poster = box.dataset.poster;
+  const url = new URL(poster || link.href);
+  if (url.protocol !== 'https:' || url.origin === location.origin) return;
+  const controller = new AbortController();
+  state.pending = controller;
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  let view;
+  try {
+    // A lightweight deployment check keeps an open gallery up to date without
+    // periodically reloading every application or resetting its animations.
+    const response = await fetch(url, {
+      method: 'HEAD', signal: controller.signal, cache: 'no-store',
+      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'
+    });
+    const type = response.headers.get('Content-Type') || '';
+    if (!response.ok || !(poster ? type.startsWith('image/') : /text\/html|application\/xhtml/i.test(type))) return;
+    const version = response.headers.get('Last-Modified') || response.headers.get('ETag')
+      || String(Math.floor(Date.now() / 600000));
+    if (version === state.version) return;
+    url.searchParams.set('preview', Date.parse(version) || version);
+    const market = url.hostname === 'capflare.justloofy.dev';
+    view = document.createElement(poster ? 'img' : 'iframe');
+    view.className = 'live-view';
+    view.setAttribute('aria-hidden', 'true');
+    view.referrerPolicy = 'no-referrer';
+    view.inert = true;
+    if (poster) {
+      view.alt = '';
+    } else {
+      const snapshot = box.querySelector('img');
+      view.width = snapshot.getAttribute('width');
+      view.height = snapshot.getAttribute('height');
+      view.title = link.querySelector('h3').textContent.trim() + ' preview';
+      view.tabIndex = -1;
+      view.credentialless = true;
+      view.sandbox = market ? 'allow-scripts allow-same-origin' : 'allow-scripts';
+      view.allow = "autoplay 'none'";
+    }
+    await new Promise((resolve, reject) => {
+      controller.signal.addEventListener('abort', reject, { once: true });
+      view.onerror = reject;
+      // Give the client apps a moment to render. Capflare also fetches a market feed.
+      view.onload = () => setTimeout(resolve, poster ? 0 : market ? 5000 : 600);
+      view.src = url.href;
+      box.append(view);
+    });
+    if (controller.signal.aborted) return;
+    state.current?.remove();
+    state.current = view;
+    state.version = version;
+    view.classList.add('ready');
+    box.classList.add('live');
+  } catch {
+    // A slow or unavailable project leaves its previous preview in place.
+    view?.remove();
+  } finally {
+    if (view) view.onload = view.onerror = null;
+    clearTimeout(timeout);
+    state.pending = null;
+  }
+}

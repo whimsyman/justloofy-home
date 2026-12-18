@@ -172,6 +172,7 @@ h2 { font-size: 1.875rem; letter-spacing: -.03em; margin-right: auto; }
 }
 .project { display: block; border-radius: 13px; }
 .preview {
+  position: relative;
   background: var(--bar);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -198,6 +199,32 @@ h2 { font-size: 1.875rem; letter-spacing: -.03em; margin-right: auto; }
   border-radius: 50%;
 }
 .preview img { width: 100%; height: auto; display: block; }
+.live-view {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  border: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
+}
+.live-view.ready { opacity: 1; }
+iframe.live-view {
+  transform-origin: bottom left;
+  transform: scale(var(--scale, 0));
+  color-scheme: dark;
+}
+img.live-view {
+  aspect-ratio: 1200 / 684;
+  object-fit: contain;
+  background: #090910;
+}
+.preview.live:not([data-poster]) .browser::after {
+  content: "● Live";
+  position: absolute;
+  right: 13px;
+  color: var(--accent);
+}
 .caption { margin-top: 15px; }
 h3 { font-size: 1.365rem; letter-spacing: -.022em; overflow-wrap: anywhere; }
 h3 .icon {

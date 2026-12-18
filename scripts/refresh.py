@@ -31,6 +31,8 @@ def preview_name(project):
 
 def version(project):
     key = f"{project['url']}|{project['updated']}"
+    if project.get("published"):
+        key += f"|{project['published']}"
     return hashlib.sha256(key.encode()).hexdigest()[:12]
 
 
@@ -39,11 +41,12 @@ def html_for_card(project, revision, lazy):
     desc = escape(project["description"])
     href = escape(project["url"], quote=True)
     domain = escape(urlsplit(project["url"]).hostname)
+    poster = f' data-poster="{escape(project["poster"], quote=True)}"' if "poster" in project else ""
     src = preview_name(project)
     loading = ' loading="lazy"' if lazy else ''
     return f'''        <li data-version="{revision}">
           <a class="project" href="{href}" target="_blank" rel="noopener">
-            <div class="preview">
+            <div class="preview"{poster}>
               <span class="browser" aria-hidden="true">{domain}</span>
               <img src="assets/previews/{src}" width="{VIEWPORT['width']}" height="{VIEWPORT['height']}" alt=""{loading} decoding="async">
             </div>

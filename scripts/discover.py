@@ -113,7 +113,7 @@ def _repositories():
 
 
 class _Metadata(HTMLParser):
-    title = description = ""
+    title = description = image = ""
     in_title = False
 
     def handle_starttag(self, tag, attrs):
@@ -123,6 +123,8 @@ class _Metadata(HTMLParser):
             meta = dict(attrs)
             if (meta.get("name") or "").lower() == "description":
                 self.description = meta.get("content") or ""
+            if (meta.get("property") or "").lower() == "og:image":
+                self.image = meta.get("content") or ""
 
     def handle_endtag(self, tag):
         if tag == "title":
@@ -131,6 +133,17 @@ class _Metadata(HTMLParser):
     def handle_data(self, data):
         if self.in_title:
             self.title += data
+
+    def poster(self, url):
+        """Keep restricted sites on the snapshot unless they publish their own image."""
+        if self.image:
+            try:
+                image = project_url(urljoin(url, self.image))
+                if urlsplit(image).hostname == urlsplit(url).hostname:
+                    return image
+            except ValueError:
+                pass
+        return ""
 
 
 def _live_site(candidate):
@@ -153,6 +166,12 @@ def _live_site(candidate):
             return None  # GitHub's default README page.
         meta = _Metadata()
         meta.feed(html)
+        meta.published = headers.get("Last-Modified")
+        # Xenon intentionally hides its content in third-party frames. Respect
+        # sites that declare an embedding restriction in their headers as well.
+        meta.restricted = (urlsplit(url).hostname == "xenon.justloofy.dev"
+                           or bool(headers.get("X-Frame-Options"))
+                           or "frame-ancestors" in headers.get("Content-Security-Policy", "").lower())
         if not meta.title.strip() or re.search(
             r"\b(404|not found|access denied|domain for sale|just a moment|sign in to github)\b",
             meta.title, re.I,
@@ -202,10 +221,15 @@ def discover() -> list[dict]:
             if key not in seen:
                 seen.add(key)
                 name, description = _copy(repo, meta)
-                sites.append({
+                site = {
                     "repo": repo["name"], "url": url, "name": name, "description": description,
                     "created": repo["created_at"][:10], "updated": repo.get("pushed_at") or "",
-                })
+                }
+                if meta.published:
+                    site["published"] = meta.published
+                if meta.restricted:
+                    site["poster"] = meta.poster(url)
+                sites.append(site)
             break
     if not sites:
         raise RuntimeError("No live projects discovered. Keeping the previous deployment.")

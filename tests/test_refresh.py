@@ -72,6 +72,16 @@ class RefreshTests(IsolatedAsyncioTestCase):
         await self.publish(self.site, force=True)
         self.assertEqual(self.image.read_bytes(), b"forced")
 
+    async def test_deployment_without_repo_push_and_poster_handling(self):
+        await self.publish(self.site)
+        self.capture.reset_mock()
+        changed = dict(self.site, published="Thu, 17 Dec 2026 15:01:00 GMT")
+        html = await self.publish(dict(changed, poster="https://studio.example/logo.png?v=2&day=1"))
+        self.assertIn('data-poster="https://studio.example/logo.png?v=2&amp;day=1"', html)
+        self.assertIn('data-poster=""', await self.publish(dict(changed, poster="")))
+        self.assertNotIn('data-poster', await self.publish(changed))
+        self.capture.assert_awaited_once()
+
     async def test_capture_outage_preserves_old_version_then_retries(self):
         original = await self.publish(self.site)
         updated = {**self.site, "updated": "2026-01-03T10:00:00Z"}

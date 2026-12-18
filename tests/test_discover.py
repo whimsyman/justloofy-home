@@ -134,6 +134,25 @@ class ProjectDiscoveryTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 projects.discover()
 
+    @patch.object(projects, "_get")
+    def test_deployment_and_embedded_image_metadata(self, get):
+        date = "Thu, 17 Dec 2026 15:01:00 GMT"
+        for host, policy, image, expected in [
+            ("xenon.justloofy.dev", {}, "/share.png", "https://xenon.justloofy.dev/share.png"),
+            ("new.example", {"X-Frame-Options": "DENY"}, "logo.jpg", "https://new.example/logo.jpg"),
+            ("new.example", {"Content-Security-Policy": "frame-ancestors 'none'"}, "https://other.example/b.png", ""),
+            ("new.example", {}, "logo.png", None),
+        ]:
+            with self.subTest(host=host, policy=policy):
+                status, headers, html = website(extra=f'<meta property="og:image" content="{image}">')
+                get.side_effect = [
+                    listing(repository("Studio", homepage=host)),
+                    (status, {**headers, **policy, "Last-Modified": date}, html),
+                ]
+                project, = projects.discover()
+                self.assertEqual(project.get("poster"), expected)
+                self.assertEqual(project["published"], date)
+
 
 if __name__ == "__main__":
     unittest.main()
