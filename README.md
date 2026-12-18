@@ -10,6 +10,12 @@ Publish a site with GitHub Pages or set the **Website** field in the About secti
 
 The refresh skips forks, duplicate URLs, source links, default README pages and unreachable sites. New projects appear first. A change to a repository’s last push time or its website URL triggers a fresh screenshot. A failed recapture keeps the last working image and retries on the next refresh.
 
+## Automatic refresh
+
+A local Codex schedule runs `bash scripts/publish.sh` every 12 hours when the host Mac and Codex are available. It uses Git, the GitHub CLI signed into the repository owner’s account, uv and Chrome. The site stays available on GitHub Pages between runs.
+
+The script fetches `origin/main`, runs tests and regenerates the gallery in a temporary Git worktree. Only changes to `index.html` and generated WebP previews are committed. After a push it checks the deployed HTML. Run `bash scripts/publish.sh --check` for a dry run against the published branch.
+
 ## Development
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://localhost:8000/). Visitors receive static HTML with links and WebP images. The project list also works with JavaScript disabled.
