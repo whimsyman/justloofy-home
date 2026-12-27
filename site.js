@@ -1,5 +1,4 @@
 const root = document.documentElement;
-const theme = document.querySelector('#theme');
 const layout = document.querySelectorAll('[data-layout]');
 const music = document.querySelector('#music');
 const track = document.querySelector('audio');
@@ -16,20 +15,6 @@ function label(button, text) {
   button.title = text;
   button.setAttribute('aria-label', text);
 }
-
-function showTheme() {
-  const night = root.dataset.theme === 'night';
-  theme.querySelector('use').setAttribute('href', night ? '#sun' : '#moon');
-  label(theme, night ? 'Switch to day theme' : 'Switch to night theme');
-  document.querySelector('meta[name="theme-color"]').content = night ? '#101013' : '#faf9fc';
-}
-
-theme.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'day' ? 'night' : 'day';
-  showTheme();
-  save('theme', root.dataset.theme);
-});
-showTheme();
 
 function showLayout(view) {
   root.dataset.view = view;
@@ -65,7 +50,7 @@ function showPlayback() {
 }
 track.addEventListener('playing', showPlayback);
 track.addEventListener('pause', showPlayback);
-document.querySelector('.controls').hidden = false;
+document.querySelector('#music').hidden = false;
 document.querySelector('.view').hidden = false;
 document.querySelector('#year').textContent = new Date().getFullYear();
 
@@ -76,8 +61,8 @@ const count = document.querySelector('#count');
 count.textContent = projects.length;
 count.hidden = false;
 
-// Keep new additions first, then pair the current sites by visual variety.
-const sequence = ['milo', 'xenon', 'sheets', 'aeris', 'mods', 'tidepool', 'capflare', 'orbit'];
+// New sites go first. The rest are ordered to suit the wide and narrow spots on the shelves.
+const sequence = ['sdc', 'supercomputing', 'xenon', 'mods', 'aeris', 'sheets', 'capflare', 'orbit', 'tidepool'];
 function rank(card) {
   const domain = card.querySelector('a').hostname;
   return sequence.indexOf(domain.replace(/\.justloofy\.dev$/, ''));

@@ -1,27 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found — justloofy.dev</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#101013">
+  <meta name="theme-color" content="#241c38">
   <link rel="icon" href="/assets/cat.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css">
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'day') document.documentElement.dataset.theme = 'day';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=desk1">
 </head>
 <body>
-  <header class="bar wrap">
-    <a class="brand" href="/" aria-label="justloofy.dev home">
-      <img src="/assets/cat.svg" width="36" height="32" alt="">
-      <span>justloofy<span class="accent">.dev</span></span>
-    </a>
-  </header>
-  <main class="wrap intro">
-    <div>
-      <h1>Page not found<span class="accent">.</span></h1>
-      <p><a class="accent" href="/#projects">Back to projects →</a></p>
-    </div>
-    <img class="desk" src="/assets/desk.svg" width="320" height="192" alt="">
-  </main>
+  <div class="wall">
+    <header class="bar wrap">
+      <a class="brand" href="/" aria-label="justloofy.dev home">
+        <img src="/assets/cat.svg" width="36" height="32" alt="">justloofy.dev
+      </a>
+    </header>
+    <main class="intro wrap">
+      <div>
+        <h1>Nothing here</h1>
+        <p>The cat hasn’t seen this page either. <a href="/#projects">Go back to the projects</a>.</p>
+      </div>
+      <img class="desk" src="/assets/desk.svg" width="480" height="288" alt="">
+    </main>
+  </div>
 </body>
 </html>

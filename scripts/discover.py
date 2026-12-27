@@ -21,15 +21,18 @@ API = f"https://api.github.com/users/{OWNER}/repos?type=owner&per_page=100"
 
 # Copy is keyed by public repository name. New projects need no entry here.
 COPY = {
-    "milo-docs": ("MILO", "A C++20 library for building command-line tools."),
-    "aeris-docs": ("AERIS", "A C# toolkit for terminal and Windows desktop apps."),
-    "TradeSheets": ("TradeSheets", "Trading lessons with interactive charts and practice trades."),
-    "capflare": ("Capflare", "A live scanner for price and volume spikes in small-cap crypto."),
-    "WhimsyMods": ("Whimsy Mods", "My Minecraft mods, with downloads for each game version."),
-    "orbit-downloads": ("Orbit", "Create Solana tokens and watch the market from your desktop."),
-    "tidepool-downloads": ("Tidepool", "A desktop dashboard for tracking Solana wallets."),
-    "Xenon": ("Xenon", "Hands-on coding lessons in nine programming languages."),
+    "SDC": ("SDC", "Makes a Steam Deck running Windows work as an Xbox or PlayStation controller, or a mouse and keyboard."),
+    "supercomputing": ("Hearth", "Could you keep a supercomputer at home? A 3D model you can take apart, with the wiring and cooling worked out."),
+    "Xenon": ("Xenon", "Learn to code by writing it. Your code is compiled and tested in every task."),
+    "WhimsyMods": ("Whimsy Mods", "My Minecraft mods. Keystone helps you build, Bloodlines turns you into something else."),
+    "aeris-docs": ("AERIS", "A C# library for menus and tools in the terminal, and small Windows apps."),
+    "TradeSheets": ("TradeSheets", "Trading lessons for beginners, with charts you can play with and practice trades."),
+    "capflare": ("Capflare", "Watches small crypto coins for sudden jumps in price and volume."),
+    "orbit-downloads": ("Orbit", "Desktop app for making a Solana token and following its market."),
+    "tidepool-downloads": ("Tidepool", "Desktop app for watching a Solana wallet and trying strategies with pretend money."),
 }
+# Public sites that Steven doesn't want on the homepage.
+HIDDEN = ("vanta",)
 NON_SITES = (
     "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "codeberg.org",
     "reddit.com", "discord.com", "discord.gg", "stackoverflow.com", "discourse.org",
@@ -106,7 +109,7 @@ def _repositories():
             if (repo.get("private") is False and repo.get("visibility") == "public"
                     and repo.get("owner", {}).get("login", "").lower() == OWNER
                     and not (repo["fork"] or repo.get("disabled"))
-                    and repo["name"].lower() not in ("justloofy-home", PAGES, OWNER)):
+                    and repo["name"].lower() not in ("justloofy-home", PAGES, OWNER, *HIDDEN)):
                 yield repo
         if len(repos) < 100:
             return

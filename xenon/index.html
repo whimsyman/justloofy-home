@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xenon, a team of five — justloofy.dev</title>
+  <meta name="description" content="Who Xenon is, what we’ve built, where AI models let us down, and how we plan to measure it.">
+  <meta name="theme-color" content="#241c38">
+  <link rel="canonical" href="https://justloofy.dev/xenon/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://justloofy.dev/xenon/">
+  <meta property="og:title" content="Xenon, a team of five">
+  <meta property="og:description" content="What we’ve built, where AI models let us down, and how we plan to measure it.">
+  <meta property="og:image" content="https://justloofy.dev/assets/share-xenon.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Xenon, five people making Windows software, mods and 3D models.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'day') document.documentElement.dataset.theme = 'day';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../style.css?v=desk1">
+  <link rel="stylesheet" href="xenon.css?v=desk1">
+  <script defer src="../theme.js?v=desk1"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to our work</a>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="sun" viewBox="0 0 24 24"><path d="M9 9h6v6H9zM11 3h2v3h-2zM11 18h2v3h-2zM3 11h3v2H3zM18 11h3v2h-3zM5 5h2v2H5zM17 5h2v2h-2zM5 17h2v2H5zM17 17h2v2h-2z"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M9 3h4v2h-2v2H9v6h2v2h2v2h6v-2h2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V9h2V7h2V5h2z"/></symbol>
+  </svg>
+
+  <div class="wall">
+    <header class="bar wrap">
+      <a class="brand" href="../" aria-label="justloofy.dev home">
+        <img src="../assets/cat.svg" width="36" height="32" alt="">justloofy.dev
+      </a>
+      <nav aria-label="Main">
+        <a href="../#projects">Projects</a>
+        <a href="./" aria-current="page">Xenon</a>
+        <a href="../#about">About</a>
+        <a href="https://github.com/whimsyman">GitHub</a>
+      </nav>
+      <div class="controls" hidden>
+        <button type="button" id="theme" aria-label="Switch to day theme">
+          <svg class="icon" aria-hidden="true"><use href="#sun"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="who wrap">
+      <div>
+        <h1>Xenon</h1>
+        <p>We’re five people who make Windows software, Minecraft mods, 3D models and websites. This page shows what we’ve built, where AI models let us down while building it, and how we want to measure that.</p>
+      </div>
+      <ul class="onpage" aria-label="On this page">
+        <li><a href="#work">Our work</a></li>
+        <li><a href="#prototype">What we’ve tried with AI</a></li>
+        <li><a href="#proposal">Research proposal</a></li>
+        <li><a href="#company">Company details</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main>
+    <section id="work" class="wrap part" aria-labelledby="work-title">
+      <h2 id="work-title">Our work</h2>
+
+      <div class="lead-work">
+        <figure>
+          <a href="https://sdc.justloofy.dev/"><img src="../assets/xenon/sdc.webp" width="1170" height="744" alt="The SDC app, showing a Steam Deck and its button mapping menu." decoding="async"></a>
+        </figure>
+        <div>
+          <h3><a href="https://sdc.justloofy.dev/">SDC</a></h3>
+          <p>Steam Deck controls for Windows. It makes the Deck show up as an Xbox or PlayStation controller, and picks the one each game supports. Written in C#.</p>
+          <p>It’s an unsigned preview. So far we test it with simulated Deck input and virtual controllers in Windows. The checks on a physical Deck are still on our list.</p>
+          <p><a href="https://github.com/whimsyman/SDC">Source on GitHub</a></p>
+        </div>
+      </div>
+
+      <h3 class="sub">Gameplay</h3>
+      <p>Bloodlines is one of our Minecraft mods. You pick what you are when you join a world, and that changes how you move, fight and survive. You can also build your own with visual blocks or Lua. These are shots from the game. We don’t have video here yet.</p>
+      <div class="shots">
+        <figure><img src="../assets/xenon/bloodlines-lightning.webp" width="1280" height="720" alt="A player calling down a beam of lightning between burning pillars." loading="lazy" decoding="async"><figcaption>Calling down lightning</figcaption></figure>
+        <figure><img src="../assets/xenon/bloodlines-merling.webp" width="1280" height="720" alt="A blue scaled player standing underwater among coral." loading="lazy" decoding="async"><figcaption>A Merling, at home underwater</figcaption></figure>
+        <figure><img src="../assets/xenon/bloodlines-slime.webp" width="1280" height="720" alt="A slime made of three green cubes bouncing in a cherry grove." loading="lazy" decoding="async"><figcaption>A slime, split into three</figcaption></figure>
+        <figure><img src="../assets/xenon/keystone-wheel.webp" width="1280" height="720" alt="A round menu of wool colours over a Minecraft forest." loading="lazy" decoding="async"><figcaption>Keystone’s block picker, from our building mod</figcaption></figure>
+      </div>
+      <p><a href="https://mods.justloofy.dev/">Download the mods</a> or <a href="https://github.com/whimsyman/bloodlines">read the Bloodlines source</a>.</p>
+
+      <h3 class="sub">3D models</h3>
+      <div class="tower">
+        <figure>
+          <a href="https://supercomputing.justloofy.dev/"><img src="../assets/xenon/hearth-home.webp" width="1500" height="960" alt="A 3D model of a computer tower joined by pipes to a cooling cabinet and a large outdoor fan." loading="lazy" decoding="async"></a>
+        </figure>
+        <div>
+          <p><a href="https://supercomputing.justloofy.dev/">Hearth</a> is a design for a supercomputer server in a tower the size of a big PC. You can turn the model, take it apart, and follow the water and electricity through it.</p>
+          <p>The model is built in code, from one table that holds every part’s position and size in millimetres. It’s a design study. Nobody has built the real thing.</p>
+        </div>
+      </div>
+
+      <h3 class="sub">Repositories</h3>
+      <table class="repos">
+        <thead><tr><th scope="col">Repository</th><th scope="col">What it is</th><th scope="col">Mostly</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="https://github.com/whimsyman/SDC">SDC</a></th><td>Steam Deck controls and a quick settings menu for Windows</td><td>C#</td></tr>
+          <tr><th scope="row"><a href="https://github.com/whimsyman/bloodlines">bloodlines</a></th><td>Minecraft mod with abilities, animations and an in-game editor</td><td>Java</td></tr>
+          <tr><th scope="row"><a href="https://github.com/whimsyman/Xenon">Xenon</a></th><td>Desktop app for our coding courses, and the published site</td><td>JavaScript</td></tr>
+          <tr><th scope="row"><a href="https://github.com/whimsyman/aeris-docs">aeris-docs</a></th><td>Guides and packages for AERIS, our C# library for terminal and Windows tools</td><td>JavaScript</td></tr>
+          <tr><th scope="row"><a href="https://github.com/whimsyman/TradeSheets">TradeSheets</a></th><td>Trading lessons with interactive charts</td><td>JavaScript</td></tr>
+          <tr><th scope="row"><a href="https://github.com/whimsyman/capflare">capflare</a></th><td>Live scanner for small crypto coins</td><td>JavaScript</td></tr>
+          <tr><th scope="row"><a href="https://github.com/whimsyman/supercomputing">supercomputing</a></th><td>The Hearth model and its power and cooling sums</td><td>JavaScript</td></tr>
+        </tbody>
+      </table>
+      <p>Some of our work is in private repositories, including the source of the coding site and its lessons.</p>
+    </section>
+
+    <section id="prototype" class="band" aria-labelledby="prototype-title">
+      <div class="wrap part">
+        <h2 id="prototype-title">What we’ve tried with AI</h2>
+        <p>We’ve used AI models for drivers, coding lessons, 3D models and games, and they’ve struggled with parts of all four. Here’s what we can show.</p>
+
+        <article class="case">
+          <h3>The controller that was “ready”</h3>
+          <div>
+            <p>For SDC 1.3.4 we worked with a model to add an Xbox One controller, using the Xbox One driver that comes with Windows. The controller connected, and it shipped.</p>
+            <p>But it never reached any games. That driver only finishes starting up with licensed hardware.</p>
+            <p>In 1.3.5 we moved to the XInput driver that’s built into Windows. SDC now waits until Windows really lists the controller before it says it’s ready, and we added a test that checks every output against that list.</p>
+            <p class="proof">You can read both commits, which credit Claude as co-author: <a href="https://github.com/whimsyman/SDC/commit/ba84320f132158852c5312974e6ed71276a0b0d8">adding it</a> and <a href="https://github.com/whimsyman/SDC/commit/8de10f17e5bf011a8a283908626b2442036eab2f">fixing it</a>.</p>
+          </div>
+        </article>
+        <article class="case">
+          <h3>Lessons that have to run</h3>
+          <div>
+            <p>Models help us write coding lessons. Before a task goes live, we run its reference solution, which has to pass, and its untouched starter code, which has to fail. That catches broken tasks. It doesn’t tell us whether a beginner will understand the explanation, so a person still has to read it.</p>
+          </div>
+        </article>
+        <article class="case">
+          <h3>Parts that fit but don’t join</h3>
+          <div>
+            <p>For Hearth, a script checks that no two parts overlap and that everything stays inside the case. It passes. But brackets, bends and cable paths are still missing, and the script can’t see that. Getting from there to something you could build still needs proper CAD work.</p>
+          </div>
+        </article>
+        <article class="case">
+          <h3>Games</h3>
+          <div>
+            <p>We’ve tried building games with models too. We’ll add footage and notes here when we have a build we can show.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="proposal" class="wrap part" aria-labelledby="proposal-title">
+      <h2 id="proposal-title">Research proposal</h2>
+      <p class="question">When a model says the job is done, how often is it right?</p>
+      <p>We want to test OpenAI’s models on the kind of work we do every day, and check the results the way we wish we had checked that controller. This is a plan. We haven’t run it yet, so there are no results on this page.</p>
+
+      <h3 class="sub">What we’ll measure</h3>
+      <dl class="measures">
+        <div><dt>False “done” rate</dt><dd>Of the runs where the model says it’s finished, the share that fail a check it was never shown. This is the number we care about most.</dd></div>
+        <div><dt>Success rate</dt><dd>The share of tasks that pass every hidden check on the first try, and within three tries.</dd></div>
+        <div><dt>Repair time</dt><dd>Minutes one of us needs to get a failed result working. We stop the clock at 60.</dd></div>
+        <div><dt>Consistency</dt><dd>Each task runs five times. We report the spread as well as the average.</dd></div>
+      </dl>
+
+      <h3 class="sub">The tasks</h3>
+      <p>Forty tasks, ten in each area. We write each task and its checks before any model sees it, and we use new or private work so that a model can’t have read the answer on GitHub.</p>
+      <table class="tasks">
+        <thead><tr><th scope="col">Area</th><th scope="col">Example task</th><th scope="col">How we check it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Drivers and input</th><td>Add a new controller type to a Windows app</td><td>Windows lists the device, and a separate program receives every button press</td></tr>
+          <tr><th scope="row">3D models</th><td>Model a bracket from a drawing with sizes</td><td>Sizes are within 1 mm, the mesh is closed, nothing overlaps, and two of us rate it without knowing which model made it</td></tr>
+          <tr><th scope="row">Games</th><td>Build one small level with a goal</td><td>It builds, a scripted player can finish it, and it runs for 30 minutes without crashing</td></tr>
+          <tr><th scope="row">Coding lessons</th><td>Write a lesson and a graded exercise</td><td>The solution passes, the starter code fails, and five common wrong answers are caught</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">How we’ll run it</h3>
+      <ol class="steps">
+        <li>Every model gets the same prompt, files, tools and time limit. We note the exact model version, settings and date.</li>
+        <li>At the end we ask whether the task is finished and how sure the model is. Then we run the hidden checks.</li>
+        <li>We run at least one model from another company on the same tasks, so the numbers have something to be compared with.</li>
+        <li>We repeat the failed tasks with one change: the model gets the check’s output and one more go. That shows whether better feedback helps.</li>
+      </ol>
+
+      <h3 class="sub">What we’ll share</h3>
+      <p>The tasks, prompts, checks and raw results, including the runs that make a model or our own tests look bad. If a task uses code we can’t publish, we’ll say so and leave it out of the public set.</p>
+
+      <h3 class="sub">Limits</h3>
+      <p>Forty tasks from one team is a small sample. It will tell you how models do on work like ours, not on everything. The ratings for 3D models and games also depend on our taste, which is why the main numbers come from checks that a script can run.</p>
+    </section>
+
+    <section id="company" class="wrap part" aria-labelledby="company-title">
+      <h2 id="company-title">Company details</h2>
+      <table class="facts">
+        <tbody>
+          <tr><th scope="row">Name</th><td>Xenon</td></tr>
+          <tr><th scope="row">Team</th><td>5 people</td></tr>
+          <tr><th scope="row">Experience</th><td>More than 5 years of software development</td></tr>
+          <tr><th scope="row">What we make</th><td>Windows software, Minecraft mods, 3D models, websites and coding courses</td></tr>
+          <tr><th scope="row">Code</th><td><a href="https://github.com/whimsyman">github.com/whimsyman</a>, the account we publish from</td></tr>
+          <tr><th scope="row">Video</th><td><a href="https://www.youtube.com/@whimsy200">youtube.com/@whimsy200</a></td></tr>
+        </tbody>
+      </table>
+      <p>Our <a href="https://xenon.justloofy.dev/">coding site</a> is also called Xenon. It’s one of our projects.</p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Last updated 27 December 2026</span>
+    <a href="../">Back to justloofy.dev</a>
+  </footer>
+</body>
+</html>

@@ -47,12 +47,12 @@ def html_for_card(project, revision, lazy):
     return f'''        <li data-version="{revision}">
           <a class="project" href="{href}" target="_blank" rel="noopener">
             <div class="preview"{poster}>
-              <span class="browser" aria-hidden="true">{domain}</span>
               <img src="assets/previews/{src}" width="{VIEWPORT['width']}" height="{VIEWPORT['height']}" alt=""{loading} decoding="async">
             </div>
             <div class="caption">
-              <h3>{title} <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h3>
+              <h3>{title}</h3>
               <p>{desc}</p>
+              <span class="domain">{domain}</span>
             </div>
           </a>
         </li>'''
