@@ -9,7 +9,7 @@
     button.querySelector('use').setAttribute('href', night ? '#sun' : '#moon');
     button.title = text;
     button.setAttribute('aria-label', text);
-    document.querySelector('meta[name="theme-color"]').content = night ? '#241c38' : '#cdbaf6';
+    document.querySelector('meta[name="theme-color"]').content = night ? '#1b2944' : '#ffffff';
   }
   button.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'day' ? 'night' : 'day';
@@ -22,4 +22,23 @@
   });
   show();
   button.closest('.controls').hidden = false;
+
+  const menu = document.querySelector('#menu');
+  const nav = document.querySelector('#navigation');
+  const close = () => menu.setAttribute('aria-expanded', 'false');
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') === 'true';
+    menu.setAttribute('aria-expanded', String(!open));
+    if (!open) nav.querySelector('a').focus({ preventScroll: true });
+  });
+  nav.addEventListener('click', close);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      close();
+      menu.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.masthead')) close();
+  });
 })();

@@ -58,11 +58,32 @@ const gallery = document.querySelector('.projects');
 const projects = Array.from(gallery.children);
 const sort = document.querySelector('#order');
 const count = document.querySelector('#count');
-count.textContent = projects.length;
+const search = document.querySelector('#search');
+const noResults = document.querySelector('#no-results');
+const searchStatus = document.querySelector('#search-status');
+function filterProjects() {
+  const query = search.value.trim().toLowerCase();
+  let visible = 0;
+  for (const card of projects) {
+    card.hidden = !card.querySelector('.caption').textContent.toLowerCase().includes(query);
+    if (!card.hidden) visible++;
+  }
+  count.textContent = visible;
+  noResults.hidden = visible !== 0;
+  searchStatus.textContent = visible === 1 ? '1 project' : visible + ' projects';
+}
+search.parentElement.hidden = false;
+search.addEventListener('input', filterProjects);
+document.querySelector('#clear-search').addEventListener('click', () => {
+  search.value = '';
+  filterProjects();
+  search.focus();
+});
+filterProjects();
 count.hidden = false;
 
-// New sites go first. The rest are ordered to suit the wide and narrow spots on the shelves.
-const sequence = ['sdc', 'supercomputing', 'xenon', 'mods', 'aeris', 'sheets', 'capflare', 'orbit', 'tidepool'];
+// Automatically discovered sites appear ahead of Steven's featured picks.
+const sequence = ['send', 'sdc', 'mods', 'supercomputing', 'xenon', 'scl', 'aeris', 'sheets', 'capflare', 'orbit'];
 function rank(card) {
   const domain = card.querySelector('a').hostname;
   return sequence.indexOf(domain.replace(/\.justloofy\.dev$/, ''));

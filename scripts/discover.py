@@ -21,6 +21,8 @@ API = f"https://api.github.com/users/{OWNER}/repos?type=owner&per_page=100"
 
 # Copy is keyed by public repository name. New projects need no entry here.
 COPY = {
+    "Send": ("Send", "Send files up to 5 GB with a link that expires when you choose."),
+    "scl": ("Schedule I layouts", "Compare floor plans, shopping lists and worker assignments for each property in Schedule I."),
     "SDC": ("SDC", "Makes a Steam Deck running Windows work as an Xbox or PlayStation controller, or a mouse and keyboard."),
     "supercomputing": ("Hearth", "Could you keep a supercomputer at home? A 3D model you can take apart, with the wiring and cooling worked out."),
     "Xenon": ("Xenon", "Learn to code by writing it. Your code is compiled and tested in every task."),
@@ -29,7 +31,6 @@ COPY = {
     "TradeSheets": ("TradeSheets", "Trading lessons for beginners, with charts you can play with and practice trades."),
     "capflare": ("Capflare", "Watches small crypto coins for sudden jumps in price and volume."),
     "orbit-downloads": ("Orbit", "Desktop app for making a Solana token and following its market."),
-    "tidepool-downloads": ("Tidepool", "Desktop app for watching a Solana wallet and trying strategies with pretend money."),
 }
 # Public sites that Steven doesn't want on the homepage.
 HIDDEN = ("vanta",)

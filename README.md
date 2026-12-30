@@ -1,6 +1,6 @@
 # [justloofy.dev](https://justloofy.dev/)
 
-Steven’s homepage, and the [Xenon](https://justloofy.dev/xenon/) team page. Projects stand on shelves below the cat’s desk and show live, scaled views of their websites.
+Steven’s homepage and the [Xenon](https://justloofy.dev/xenon/) team page. Browse live project previews in a grid or list, search the gallery by title, description or domain, and switch between day and night.
 
 [![Steven and a purple pixel cat sleeping on a computer](assets/share.jpg)](https://justloofy.dev/)
 
@@ -39,7 +39,9 @@ Add `--force` to retake every screenshot. To use bundled Chromium, run `uv run -
 - Edit the intro, Xenon and About sections in `index.html`. The two project comments mark the generated section.
 - The Xenon page is plain HTML in `xenon/index.html`, with its layout in `xenon/xenon.css`. Update the “Last updated” line when its facts change.
 - Change individual titles and descriptions in `scripts/discover.py`. The default copy comes from the page and repository metadata.
-- Edit both themes in `style.css`. `theme.js` switches them on every page. The layout, music and sorting controls live in `site.js`.
-- The local fonts are Jersey 10 and DM Sans. See `assets/fonts` for licenses. The GitHub icon comes from [Simple Icons](https://simpleicons.org/).
+- Edit both themes in `style.css`. `theme.js` switches them on every page. The layout, music, search and sorting controls live in `site.js`.
+- The day and night landscapes in `assets` each have a separate portrait composition for screens up to 780 pixels wide.
+- Run `uv run --python 3.13 --with-requirements scripts/requirements.txt -m scripts.share` to render the two 1200 × 630 link previews from the local pages.
+- The local fonts are Pixelify Sans and Nunito. See `assets/fonts` for licenses. The GitHub icon comes from [Simple Icons](https://simpleicons.org/).
 
 GitHub Pages serves the root of `main`. Keep `CNAME` set to `justloofy.dev`.

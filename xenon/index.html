@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="day">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Xenon, a team of five — justloofy.dev</title>
   <meta name="description" content="Who Xenon is, what we’ve built, where AI models let us down, and how we plan to measure it.">
-  <meta name="theme-color" content="#241c38">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://justloofy.dev/xenon/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://justloofy.dev/xenon/">
@@ -16,56 +16,62 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Xenon, five people making Windows software, mods and 3D models.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
-  <link rel="preload" href="../assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="../assets/cat.svg?v=2" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/pixelify.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     try {
-      if (localStorage.getItem('theme') === 'day') document.documentElement.dataset.theme = 'day';
+      if (localStorage.getItem('theme') === 'night') document.documentElement.dataset.theme = 'night';
     } catch {}
   </script>
-  <link rel="stylesheet" href="../style.css?v=desk1">
-  <link rel="stylesheet" href="xenon.css?v=desk1">
-  <script defer src="../theme.js?v=desk1"></script>
+  <link rel="stylesheet" href="../style.css?v=meadow2">
+  <link rel="stylesheet" href="xenon.css?v=meadow2">
+  <script defer src="../theme.js?v=meadow2"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to our work</a>
-  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="sun" viewBox="0 0 24 24"><path d="M9 9h6v6H9zM11 3h2v3h-2zM11 18h2v3h-2zM3 11h3v2H3zM18 11h3v2h-3zM5 5h2v2H5zM17 5h2v2h-2zM5 17h2v2H5zM17 17h2v2h-2z"/></symbol>
-    <symbol id="moon" viewBox="0 0 24 24"><path d="M9 3h4v2h-2v2H9v6h2v2h2v2h6v-2h2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3V9h2V7h2V5h2z"/></symbol>
+  <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="sun" viewBox="0 0 24 24"><path d="M9 8h6v1h1v6h-1v1H9v-1H8V9h1zM11 2h2v4h-2zM11 18h2v4h-2zM2 11h4v2H2zM18 11h4v2h-4zM5 5h3v3H5zM16 5h3v3h-3zM5 16h3v3H5zM16 16h3v3h-3z"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6v2h-2v2h-2v6h2v2h2v2h4v-2h3v3h-2v2h-2v2h-3v1H9v-1H6v-2H4v-3H2V8h2V5h2V4h3zM9 5h1v2H9v6h2v2h2v2h2v1h2v1H9v-1H7v-2H5V8h2V6h2zM18 3h2v2h2v2h-2v2h-2V7h-2V5h2z"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M9 5h4V4h4V3h4v15h-2v2h-5v-4h2v-1h3V8h-3v1h-5v11H9v2H4v-4h2v-1h3z"/></symbol>
   </svg>
-
-  <div class="wall">
-    <header class="bar wrap">
+  <header class="masthead" id="home">
+    <div class="bar wrap">
       <a class="brand" href="../" aria-label="justloofy.dev home">
-        <img src="../assets/cat.svg" width="36" height="32" alt="">justloofy.dev
+        <img src="../assets/cat.svg?v=2" width="44" height="39" alt="">
+        <span>justloofy<span class="dev">.dev</span></span>
       </a>
-      <nav aria-label="Main">
+      <nav id="navigation" aria-label="Main">
         <a href="../#projects">Projects</a>
         <a href="./" aria-current="page">Xenon</a>
         <a href="../#about">About</a>
         <a href="https://github.com/whimsyman">GitHub</a>
       </nav>
       <div class="controls" hidden>
-        <button type="button" id="theme" aria-label="Switch to day theme">
-          <svg class="icon" aria-hidden="true"><use href="#sun"/></svg>
+        <button type="button" id="theme" aria-label="Switch to night theme">
+          <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+        <button type="button" id="menu" aria-controls="navigation" aria-label="Menu" aria-expanded="false">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v3H3zm0 6h18v3H3zm0 6h18v3H3z"/></svg>
         </button>
       </div>
-    </header>
-    <div class="who wrap">
-      <div>
-        <h1>Xenon</h1>
-        <p>We’re five people who make Windows software, Minecraft mods, 3D models and websites. This page shows what we’ve built, where AI models let us down while building it, and how we want to measure that.</p>
-      </div>
-      <ul class="onpage" aria-label="On this page">
-        <li><a href="#work">Our work</a></li>
-        <li><a href="#prototype">What we’ve tried with AI</a></li>
-        <li><a href="#proposal">Research proposal</a></li>
-        <li><a href="#company">Company details</a></li>
-      </ul>
     </div>
-  </div>
-
+  </header>
   <main>
+    <div class="scene">
+      <div class="intro wrap">
+        <div class="greeting">
+          <h1>Xenon</h1>
+          <p>We’re five people building Windows software, Minecraft mods, 3D models, and websites.</p>
+          <div class="cta"><a class="button primary" href="#work">Explore our work</a></div>
+        </div>
+      </div>
+    </div>
+    <nav class="wrap onpage" aria-label="On this page">
+      <a href="#work">Our work</a>
+      <a href="#prototype">What we’ve tried with AI</a>
+      <a href="#proposal">Research proposal</a>
+      <a href="#company">Company details</a>
+    </nav>
     <section id="work" class="wrap part" aria-labelledby="work-title">
       <h2 id="work-title">Our work</h2>
 
@@ -208,9 +214,11 @@
       <p>Our <a href="https://xenon.justloofy.dev/">coding site</a> is also called Xenon. It’s one of our projects.</p>
     </section>
   </main>
-  <footer class="wrap">
-    <span>Last updated 27 December 2026</span>
-    <a href="../">Back to justloofy.dev</a>
+  <footer>
+    <div class="wrap footer-row">
+      <span>Last updated 27 December 2026</span>
+      <a href="../">Back to justloofy.dev</a>
+    </div>
   </footer>
 </body>
 </html>

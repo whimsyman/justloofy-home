@@ -115,7 +115,7 @@ async def capture(browser, url):
 
 async def refresh(projects, force, channel):
     home = ROOT / "index.html"
-    template = home.read_text()
+    template = home.read_text(encoding="utf-8")
     before, section = template.split(START)
     prior, after = section.split(END)
     if not projects:
@@ -165,7 +165,7 @@ async def refresh(projects, force, channel):
     for path, picture in pictures.items():
         path.write_bytes(picture)
     if markup != template:
-        home.write_text(markup)
+        home.write_text(markup, encoding="utf-8")
     # Only retire generated images that were referenced by the old gallery.
     active = {preview_name(p) for p in projects}
     for filename in re.findall(r'src="assets/previews/([a-zA-Z0-9_.-]+\.webp)"', prior):

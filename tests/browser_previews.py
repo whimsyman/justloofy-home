@@ -17,7 +17,9 @@ def check(page):
     def respond(route):
         url = urlsplit(route.request.url)
         if url.hostname == "justloofy.dev":
-            file = (ROOT / (url.path.lstrip("/") or "index.html")).resolve()
+            file = (ROOT / url.path.lstrip("/")).resolve()
+            if file.is_dir():
+                file = file / "index.html"
             if file.is_relative_to(ROOT) and file.is_file():
                 return route.fulfill(path=file)
             return route.fulfill(status=404)
@@ -70,6 +72,17 @@ def check(page):
     assert names == sorted(names, key=str.casefold)
     expect(first.locator(".preview.live iframe")).to_be_visible(timeout=12000)
 
+    search = page.get_by_role("searchbox")
+    search.fill(urlsplit(link).hostname.upper())
+    expect(page.locator(".project:visible")).to_have_count(1)
+    expect(page.locator(".project:visible")).to_have_attribute("href", link)
+    expect(page.locator("#count")).to_have_text("1")
+    search.fill("no matching project test 000")
+    expect(page.locator("#no-results")).to_be_visible()
+    page.get_by_role("button", name="Clear search").click()
+    expect(search).to_be_focused()
+    expect(page.locator("#count")).to_have_text(str(len(names)))
+
     offline = True
     with page.expect_response(lambda r: r.request.method == "HEAD" and r.status == 503):
         page.reload()
@@ -77,9 +90,31 @@ def check(page):
     expect(first.locator(".preview img")).to_be_visible()
     assert first.locator("img").evaluate("img => img.naturalWidth > 0")
 
+    # The menu works from the keyboard and the theme choice follows navigation.
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.locator("#theme").click()
+    menu = page.locator("#menu")
+    menu.click()
+    expect(page.locator("#navigation a").first).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(menu).to_be_focused()
+    expect(page.locator("#navigation")).to_be_hidden()
+    menu.click()
+    page.locator("#navigation").get_by_text("Xenon").click()
+    expect(page.locator("h1")).to_have_text("Xenon")
+    expect(page.locator("html")).to_have_attribute("data-theme", "night")
+    page.locator("#theme").click()
+    for path in ("xenon/", "404.html", ""):
+        page.goto(HOME + path)
+        expect(page.locator("html")).to_have_attribute("data-theme", "day")
+        page.evaluate("document.fonts.ready")
+        for width in (320, 375, 780, 781, 960, 1200, 1920):
+            page.set_viewport_size({"width": width, "height": 844})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width)
+
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
             check(browser.new_page(viewport={"width": 1280, "height": 820}))
-    print("Live previews, automatic updates, links, layout and fallback passed.")
+    print("Live previews, links, layout, search, fallback, theme and mobile navigation passed.")
