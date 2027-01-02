@@ -13,8 +13,11 @@ def check(page):
     requests = defaultdict(list)
     changed = None
     offline = False
-    mods_host = "mods.justloofy.dev"
-    mods_unavailable = False
+    themed_hosts = {
+        "ide.justloofy.dev": "ide-downloads-ready",
+        "mods.justloofy.dev": "whimsy-mods-ready",
+    }
+    unavailable = None
 
     def respond(route):
         url = urlsplit(route.request.url)
@@ -34,13 +37,14 @@ def check(page):
         }
         if offline:
             return route.fulfill(status=503, headers=headers)
-        if url.hostname == mods_host and method == "GET" and "preview" in parse_qs(url.query):
-            if mods_unavailable:
+        if url.hostname in themed_hosts and method == "GET" and "preview" in parse_qs(url.query):
+            if url.hostname == unavailable:
                 return route.fulfill(status=503, headers=headers)
             theme = parse_qs(url.query)["theme"][0]
+            message = themed_hosts[url.hostname]
             return route.fulfill(headers=headers, content_type="text/html", body=f"""
-                <h1>Mods {theme}</h1>
-                <script>parent.postMessage({{type:'whimsy-mods-ready',theme:'{theme}'}}, '*')</script>""")
+                <h1>Build {build}</h1><p>{theme}</p>
+                <script>parent.postMessage({{type:'{message}',theme:'{theme}'}}, '*')</script>""")
         if url.path.endswith("/xenon.png"):
             return route.fulfill(path=ROOT / "assets/previews/xenon.webp", headers=headers)
         route.fulfill(headers=headers, content_type="text/html",
@@ -98,37 +102,39 @@ def check(page):
 
     # Themed previews swap immediately to the right snapshot, even after a
     # successful HEAD but failed iframe GET. The project link stays clean.
-    search.fill(mods_host)
-    mods = page.locator(f'a.project[href="https://{mods_host}/"]')
-    day = mods.locator('[data-preview-theme="day"]')
-    night = mods.locator('[data-preview-theme="night"]')
-    rendered = mods.frame_locator("iframe.ready").locator("h1")
     switch = page.locator("#theme")
-    expect(day).to_be_visible()
-    expect(night).to_be_hidden()
-    expect(rendered).to_have_text("Mods day")
-    mods_unavailable = True
-    with page.expect_response(lambda r: r.request.method == "GET" and r.status == 503):
+    for host in themed_hosts:
+        search.fill(host)
+        card = page.locator(f'a.project[href="https://{host}/"]')
+        day = card.locator('[data-preview-theme="day"]')
+        night = card.locator('[data-preview-theme="night"]')
+        rendered = card.frame_locator("iframe.ready").locator("p")
+        expect(day).to_be_visible()
+        expect(night).to_be_hidden()
+        expect(rendered).to_have_text("day")
+        unavailable = host
+        with page.expect_response(lambda r: r.request.method == "GET" and r.status == 503):
+            switch.evaluate("button => button.click()")
+        expect(day).to_be_hidden()
+        expect(night).to_be_visible()
+        page.clock.fast_forward(21000)
+        expect(card.locator("iframe")).to_have_count(0)
+        unavailable = None
         switch.evaluate("button => button.click()")
-    expect(day).to_be_hidden()
-    expect(night).to_be_visible()
-    page.clock.fast_forward(21000)
-    expect(mods.locator("iframe")).to_have_count(0)
-    mods_unavailable = False
-    switch.evaluate("button => button.click()")
-    expect(rendered).to_have_text("Mods day")
-    switch.evaluate("button => button.click()")
-    expect(rendered).to_have_text("Mods night")
-    expect(mods.locator("iframe")).to_have_count(1)
-    switch.evaluate("button => button.click()")
+        expect(rendered).to_have_text("day")
+        switch.evaluate("button => button.click()")
+        expect(rendered).to_have_text("night")
+        expect(card.locator("iframe")).to_have_count(1)
+        switch.evaluate("button => button.click()")
     search.fill("")
 
     offline = True
     with page.expect_response(lambda r: r.request.method == "HEAD" and r.status == 503):
         page.reload()
     expect(first.locator("iframe")).to_have_count(0)
-    expect(first.locator(".preview img")).to_be_visible()
-    assert first.locator("img").evaluate("img => img.naturalWidth > 0")
+    snapshot = first.locator(".preview img:visible")
+    expect(snapshot).to_have_count(1)
+    assert snapshot.evaluate("img => img.naturalWidth > 0")
 
     # The menu works from the keyboard and the theme choice follows navigation.
     page.set_viewport_size({"width": 375, "height": 812})

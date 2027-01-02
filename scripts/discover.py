@@ -21,7 +21,7 @@ API = f"https://api.github.com/users/{OWNER}/repos?type=owner&per_page=100"
 
 # Copy is keyed by public repository name. New projects need no entry here.
 COPY = {
-    "ide-downloads": ("Developer tools", "Download six IDEs and Relay, an AI workspace for Windows."),
+    "ide-downloads": ("Developer tools", "Download six IDEs and the Relay AI workspace for Windows, macOS and Linux."),
     "Send": ("Send", "Send files up to 5 GB with a link that expires when you choose."),
     "scl": ("Schedule I layouts", "Compare floor plans, shopping lists and worker assignments for each property in Schedule I."),
     "SDC": ("SDC", "Makes a Steam Deck running Windows work as an Xbox or PlayStation controller, or a mouse and keyboard."),

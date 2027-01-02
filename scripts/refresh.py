@@ -19,10 +19,14 @@ PREVIEWS = ROOT / "assets" / "previews"
 START = "<!-- projects:start -->"
 END = "<!-- projects:end -->"
 VIEWPORT = {"width": 1200, "height": 684}
+THEMED_PREVIEWS = {
+    "mods.justloofy.dev": (".panorama", "#mods"),
+    "ide.justloofy.dev": (".hero", ".tools article"),
+}
 
 
 def preview_themes(project):
-    return ("day", "night") if urlsplit(project["url"]).hostname == "mods.justloofy.dev" else ("",)
+    return ("day", "night") if urlsplit(project["url"]).hostname in THEMED_PREVIEWS else ("",)
 
 
 def preview_name(project, theme=""):
@@ -86,7 +90,7 @@ async def capture(browser, url):
     """Render a public page with a fresh profile and no saved sign-in or downloads."""
     project_url(url)
     parts = urlsplit(url)
-    theme = parse_qs(parts.query).get("theme", [None])[0] if parts.hostname == "mods.justloofy.dev" else None
+    theme = parse_qs(parts.query).get("theme", [None])[0] if parts.hostname in THEMED_PREVIEWS else None
     context = await browser.new_context(
         viewport=VIEWPORT, color_scheme="light" if theme == "day" else "dark", reduced_motion="reduce",
         accept_downloads=False, service_workers="block", locale="en-US",
@@ -118,8 +122,8 @@ async def capture(browser, url):
             pass  # An optional embed may still be loading.
         await page.locator("body").wait_for(state="visible", timeout=7500)
         if theme:
-            await page.locator(".panorama").wait_for(state="visible", timeout=8000)
-            await page.locator("#mods").wait_for(state="visible", timeout=8000)
+            for selector in THEMED_PREVIEWS[parts.hostname]:
+                await page.locator(selector).first.wait_for(state="visible", timeout=8000)
         if parts.hostname == "capflare.justloofy.dev":
             await page.wait_for_function(
                 "() => !document.body.innerText.includes('Checking markets')",
@@ -129,12 +133,22 @@ async def capture(browser, url):
         await page.evaluate("document.fonts.ready")
         await page.locator("#splash").wait_for(state="hidden", timeout=8000)
         if theme:
-            cards = page.locator("#results .mod-card")
-            if await cards.count():
-                await cards.first.wait_for(state="visible", timeout=8000)
-            expected = "html.light" if theme == "day" else "html:not(.light)"
+            if parts.hostname == "mods.justloofy.dev":
+                cards = page.locator("#results .mod-card")
+                if await cards.count():
+                    await cards.first.wait_for(state="visible", timeout=8000)
+                expected = "html.light" if theme == "day" else "html:not(.light)"
+                artwork = ".panorama img"
+            else:
+                expected = f'html[data-theme="{theme}"]'
+                artwork = f'.hero [data-sky="{theme}"] img'
             if not await page.locator(expected).count():
-                raise ValueError("Unexpected Mods theme")
+                raise ValueError(f"Expected {theme} theme on {parts.hostname}")
+            # Never replace a working pair with a partial or broken banner.
+            image = page.locator(artwork).first
+            await image.wait_for(state="visible", timeout=8000)
+            if not await image.evaluate("img => img.complete && img.naturalWidth > 0"):
+                raise ValueError(f"Missing {theme} artwork on {parts.hostname}")
         if urlsplit(project_url(page.url)).hostname != parts.hostname:
             raise ValueError("Unexpected redirect to another website")
         content = (await page.locator("body").inner_text()).strip()

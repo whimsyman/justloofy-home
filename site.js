@@ -97,6 +97,10 @@ count.hidden = false;
 
 // Automatically discovered sites appear ahead of Steven's featured picks.
 const sequence = ['ide', 'send', 'sdc', 'mods', 'supercomputing', 'xenon', 'scl', 'aeris', 'sheets', 'capflare'];
+const themedPreviews = new Map([
+  ['mods.justloofy.dev', 'whimsy-mods-ready'],
+  ['ide.justloofy.dev', 'ide-downloads-ready']
+]);
 function rank(card) {
   const domain = card.querySelector('a').hostname;
   return sequence.indexOf(domain.replace(/\.justloofy\.dev$/, ''));
@@ -178,7 +182,8 @@ async function refreshPreview(box, state) {
   const poster = box.dataset.poster;
   const url = new URL(poster || link.href);
   if (url.protocol !== 'https:' || url.origin === location.origin) return;
-  const theme = !poster && url.hostname === 'mods.justloofy.dev' ? root.dataset.theme : null;
+  const readyMessage = !poster && themedPreviews.get(url.hostname);
+  const theme = readyMessage ? root.dataset.theme : null;
   const controller = new AbortController();
   state.pending = controller;
   const timeout = setTimeout(() => controller.abort(), 20000);
@@ -220,9 +225,9 @@ async function refreshPreview(box, state) {
       view.onerror = reject;
       if (theme) {
         // Even a failed iframe navigation fires load. Wait for the sandboxed
-        // Mods page (opaque origin) to confirm that it rendered this theme.
+        // page (opaque origin) to confirm that it rendered this theme.
         onReady = event => {
-          if (event.source === view.contentWindow && event.data?.type === 'whimsy-mods-ready'
+          if (event.source === view.contentWindow && event.data?.type === readyMessage
               && event.data.theme === theme) resolve();
         };
         window.addEventListener('message', onReady);

@@ -14,7 +14,7 @@ The refresh skips forks, duplicate URLs, source links, default README pages and 
 
 Cards start with a local screenshot. As they come into view, the browser checks each project and loads a sandboxed preview at the same desktop dimensions. The browser checks visible previews every minute and when the tab becomes active. A changed `Last-Modified` or exposed `ETag` triggers a reload of just that preview. Sites without either header get a new version every ten minutes. Hosting caches can delay detection.
 
-Whimsy Mods follows the homepage theme. The refresh saves day and night screenshots together. Switching themes shows the matching screenshot until the embedded page confirms it has rendered that theme. Opening the project still uses its regular URL and keeps its own theme preference.
+The Whimsy Mods and Developer tools previews follow the homepage theme. The refresh saves day and night screenshots together. Switching themes shows the matching screenshot until each embedded page confirms it has rendered that theme. Opening either project still uses its regular URL and keeps its own theme preference.
 
 Xenon blocks embedding, so the gallery loads its own published Open Graph image and checks that image for changes. Sites with framing restrictions can supply a same-origin `og:image` for the same behavior. Sites that disallow cross-origin checks keep their local screenshots. Screenshots also work with JavaScript disabled or browser data saving enabled.
 

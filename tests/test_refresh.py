@@ -72,21 +72,26 @@ class RefreshTests(IsolatedAsyncioTestCase):
         await self.publish(self.site, force=True)
         self.assertEqual(self.image.read_bytes(), b"forced")
 
-    async def test_mods_fallbacks_refresh_and_retire_together(self):
-        mods = project("WhimsyMods", url="https://mods.justloofy.dev/")
-        day, night = [self.images / f"whimsymods.{theme}.webp" for theme in ("day", "night")]
+    async def test_themed_fallbacks_refresh_and_retire_together(self):
+        for repo, host in (("WhimsyMods", "mods.justloofy.dev"), ("ide-downloads", "ide.justloofy.dev")):
+            with self.subTest(repo=repo):
+                await self.check_themed_fallbacks(project(repo, url=f"https://{host}/"))
+
+    async def check_themed_fallbacks(self, site):
+        stem = site["repo"].lower()
+        day, night = [self.images / f"{stem}.{theme}.webp" for theme in ("day", "night")]
         self.capture.side_effect = [b"day", b"night"]
-        html = await self.publish(mods)
-        self.assertIn('href="https://mods.justloofy.dev/"', html)
+        html = await self.publish(site)
+        self.assertIn(f'href="{site["url"]}"', html)
         for theme in ("day", "night"):
-            self.assertIn(f'whimsymods.{theme}.webp" data-preview-theme="{theme}"', html)
+            self.assertIn(f'{stem}.{theme}.webp" data-preview-theme="{theme}"', html)
             self.capture.assert_any_await(
-                self.browser, f'{mods["url"]}?preview={refresh.version(mods)}&theme={theme}')
+                self.browser, f'{site["url"]}?preview={refresh.version(site)}&theme={theme}')
         self.capture.reset_mock()
-        self.assertEqual(html, await self.publish(mods))
+        self.assertEqual(html, await self.publish(site))
         self.capture.assert_not_awaited()
 
-        changed = dict(mods, updated="2026-01-03T12:00:00Z")
+        changed = dict(site, updated="2026-01-03T12:00:00Z")
         self.capture.side_effect = [b"new day", TimeoutError()]
         self.assertEqual(html, await self.publish(changed))
         self.assertEqual((day.read_bytes(), night.read_bytes()), (b"day", b"night"))
