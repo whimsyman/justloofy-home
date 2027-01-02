@@ -83,7 +83,7 @@ filterProjects();
 count.hidden = false;
 
 // Automatically discovered sites appear ahead of Steven's featured picks.
-const sequence = ['send', 'sdc', 'mods', 'supercomputing', 'xenon', 'scl', 'aeris', 'sheets', 'capflare', 'orbit'];
+const sequence = ['ide', 'send', 'sdc', 'mods', 'supercomputing', 'xenon', 'scl', 'aeris', 'sheets', 'capflare'];
 function rank(card) {
   const domain = card.querySelector('a').hostname;
   return sequence.indexOf(domain.replace(/\.justloofy\.dev$/, ''));

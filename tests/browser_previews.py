@@ -41,6 +41,10 @@ def check(page):
     page.clock.install()
     page.goto(HOME)
     cards = page.locator(".project")
+    for card in cards.all():
+        target = urlsplit(card.get_attribute("href"))
+        assert target.scheme == "https"
+        expect(card.locator(".domain")).to_have_text(target.hostname)
     first = cards.first
     link = first.get_attribute("href")
     visible = [first, cards.nth(1)]
