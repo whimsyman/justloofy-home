@@ -72,6 +72,32 @@ class RefreshTests(IsolatedAsyncioTestCase):
         await self.publish(self.site, force=True)
         self.assertEqual(self.image.read_bytes(), b"forced")
 
+    async def test_mods_fallbacks_refresh_and_retire_together(self):
+        mods = project("WhimsyMods", url="https://mods.justloofy.dev/")
+        day, night = [self.images / f"whimsymods.{theme}.webp" for theme in ("day", "night")]
+        self.capture.side_effect = [b"day", b"night"]
+        html = await self.publish(mods)
+        self.assertIn('href="https://mods.justloofy.dev/"', html)
+        for theme in ("day", "night"):
+            self.assertIn(f'whimsymods.{theme}.webp" data-preview-theme="{theme}"', html)
+            self.capture.assert_any_await(
+                self.browser, f'{mods["url"]}?preview={refresh.version(mods)}&theme={theme}')
+        self.capture.reset_mock()
+        self.assertEqual(html, await self.publish(mods))
+        self.capture.assert_not_awaited()
+
+        changed = dict(mods, updated="2026-01-03T12:00:00Z")
+        self.capture.side_effect = [b"new day", TimeoutError()]
+        self.assertEqual(html, await self.publish(changed))
+        self.assertEqual((day.read_bytes(), night.read_bytes()), (b"day", b"night"))
+        self.capture.side_effect = [b"new day", b"new night"]
+        self.assertNotEqual(html, await self.publish(changed))
+        self.assertEqual((day.read_bytes(), night.read_bytes()), (b"new day", b"new night"))
+
+        self.capture.side_effect = [b"other"]
+        await self.publish(self.site)
+        self.assertFalse(day.exists() or night.exists())
+
     async def test_deployment_without_repo_push_and_poster_handling(self):
         await self.publish(self.site)
         self.capture.reset_mock()

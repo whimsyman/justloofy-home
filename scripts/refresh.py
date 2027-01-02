@@ -7,7 +7,7 @@ import re
 import sys
 from html import escape
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from PIL import Image
 from playwright.async_api import async_playwright, TimeoutError as BrowserTimeout
@@ -21,12 +21,16 @@ END = "<!-- projects:end -->"
 VIEWPORT = {"width": 1200, "height": 684}
 
 
-def preview_name(project):
+def preview_themes(project):
+    return ("day", "night") if urlsplit(project["url"]).hostname == "mods.justloofy.dev" else ("",)
+
+
+def preview_name(project, theme=""):
     # A repository name can contain punctuation, but never becomes a path.
     repo = project["repo"].lower()
     if not re.fullmatch(r"[a-z0-9_.-]+", repo):
         raise ValueError(f"Unexpected repository name {repo!r}")
-    return f"{repo}.webp"
+    return f"{repo}.{theme}.webp" if theme else f"{repo}.webp"
 
 
 def version(project):
@@ -36,18 +40,38 @@ def version(project):
     return hashlib.sha256(key.encode()).hexdigest()[:12]
 
 
+def preview_sources(project):
+    """Use the same theme parameters as the live gallery, without changing the link."""
+    parts = urlsplit(project["url"])
+    sources = {}
+    for theme in preview_themes(project):
+        url = project["url"]
+        if theme:
+            params = parse_qs(parts.query, keep_blank_values=True)
+            params.update(preview=version(project), theme=theme)
+            url = parts._replace(query=urlencode(params, doseq=True)).geturl()
+        sources[preview_name(project, theme)] = url
+    return sources
+
+
 def html_for_card(project, revision, lazy):
     title = escape(project["name"])
     desc = escape(project["description"])
     href = escape(project["url"], quote=True)
     domain = escape(urlsplit(project["url"]).hostname)
     poster = f' data-poster="{escape(project["poster"], quote=True)}"' if "poster" in project else ""
-    src = preview_name(project)
     loading = ' loading="lazy"' if lazy else ''
+    images = []
+    for theme in preview_themes(project):
+        src = preview_name(project, theme)
+        variant = f' data-preview-theme="{theme}"' if theme else ""
+        images.append(f'<img src="assets/previews/{src}"{variant} width="{VIEWPORT["width"]}" '
+                      f'height="{VIEWPORT["height"]}" alt=""{loading} decoding="async">')
+    snapshots = "\n              ".join(images)
     return f'''        <li data-version="{revision}">
           <a class="project" href="{href}" target="_blank" rel="noopener">
             <div class="preview"{poster}>
-              <img src="assets/previews/{src}" width="{VIEWPORT['width']}" height="{VIEWPORT['height']}" alt=""{loading} decoding="async">
+              {snapshots}
             </div>
             <div class="caption">
               <h3>{title}</h3>
@@ -61,8 +85,10 @@ def html_for_card(project, revision, lazy):
 async def capture(browser, url):
     """Render a public page with a fresh profile and no saved sign-in or downloads."""
     project_url(url)
+    parts = urlsplit(url)
+    theme = parse_qs(parts.query).get("theme", [None])[0] if parts.hostname == "mods.justloofy.dev" else None
     context = await browser.new_context(
-        viewport=VIEWPORT, color_scheme="dark", reduced_motion="reduce",
+        viewport=VIEWPORT, color_scheme="light" if theme == "day" else "dark", reduced_motion="reduce",
         accept_downloads=False, service_workers="block", locale="en-US",
         timezone_id="UTC",
     )
@@ -91,7 +117,10 @@ async def capture(browser, url):
         except BrowserTimeout:
             pass  # An optional embed may still be loading.
         await page.locator("body").wait_for(state="visible", timeout=7500)
-        if urlsplit(url).hostname == "capflare.justloofy.dev":
+        if theme:
+            await page.locator(".panorama").wait_for(state="visible", timeout=8000)
+            await page.locator("#mods").wait_for(state="visible", timeout=8000)
+        if parts.hostname == "capflare.justloofy.dev":
             await page.wait_for_function(
                 "() => !document.body.innerText.includes('Checking markets')",
                 timeout=30000,
@@ -99,7 +128,14 @@ async def capture(browser, url):
         await page.wait_for_timeout(1600)  # allow client rendering and redirects
         await page.evaluate("document.fonts.ready")
         await page.locator("#splash").wait_for(state="hidden", timeout=8000)
-        if urlsplit(project_url(page.url)).hostname != urlsplit(url).hostname:
+        if theme:
+            cards = page.locator("#results .mod-card")
+            if await cards.count():
+                await cards.first.wait_for(state="visible", timeout=8000)
+            expected = "html.light" if theme == "day" else "html:not(.light)"
+            if not await page.locator(expected).count():
+                raise ValueError("Unexpected Mods theme")
+        if urlsplit(project_url(page.url)).hostname != parts.hostname:
             raise ValueError("Unexpected redirect to another website")
         content = (await page.locator("body").inner_text()).strip()
         if len(content) < 12 and not await page.locator("canvas, video").count():
@@ -125,23 +161,27 @@ async def refresh(projects, force, channel):
         r'<li data-version="(\w+)">\s*<a class="project" href="([^"]+)"', prior)}
     revisions, pictures = {}, {}
     pending = []
+    active = set()
     for project in projects:
         url = project["url"]
-        path = PREVIEWS / preview_name(project)
+        sources = {PREVIEWS / name: src for name, src in preview_sources(project).items()}
+        active.update(sources)
         revisions[url] = version(project)
-        if force or existing.get(escape(url)) != revisions[url] or not path.exists():
-            pending.append(project)
+        if force or existing.get(escape(url)) != revisions[url] or not all(path.exists() for path in sources):
+            pending.append((url, sources))
 
-    async def update(browser, project, slots):
-        url = project["url"]
-        path = PREVIEWS / preview_name(project)
+    async def update(browser, url, sources, slots):
         async with slots:
             try:
-                pictures[path] = await asyncio.wait_for(capture(browser, url), 70)
+                # Keep day and night from the same deployment, even if one capture fails.
+                captured = {}
+                for path, source in sources.items():
+                    captured[path] = await asyncio.wait_for(capture(browser, source), 70)
+                pictures.update(captured)
                 print(f"Captured {url}", flush=True)
             except Exception as exc:
                 old = existing.get(escape(url))
-                if not old or not path.exists():
+                if not old or not all(path.exists() for path in sources):
                     print(f"Skipping {url} until a preview is available: {exc}", file=sys.stderr)
                     del revisions[url]
                     return
@@ -153,7 +193,7 @@ async def refresh(projects, force, channel):
             browser = await pw.chromium.launch(channel=channel)
             try:
                 slots = asyncio.Semaphore(3)
-                await asyncio.gather(*(update(browser, p, slots) for p in pending))
+                await asyncio.gather(*(update(browser, url, sources, slots) for url, sources in pending))
             finally:
                 await browser.close()
 
@@ -167,10 +207,10 @@ async def refresh(projects, force, channel):
     if markup != template:
         home.write_text(markup, encoding="utf-8")
     # Only retire generated images that were referenced by the old gallery.
-    active = {preview_name(p) for p in projects}
     for filename in re.findall(r'src="assets/previews/([a-zA-Z0-9_.-]+\.webp)"', prior):
-        if filename not in active:
-            (PREVIEWS / filename).unlink(missing_ok=True)
+        path = PREVIEWS / filename
+        if path not in active:
+            path.unlink(missing_ok=True)
     print(f"{len(cards)} live sites, {len(pictures)} new screenshots")
 
 

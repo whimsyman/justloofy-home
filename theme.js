@@ -31,14 +31,17 @@
     menu.setAttribute('aria-expanded', String(!open));
     if (!open) nav.querySelector('a').focus({ preventScroll: true });
   });
+  function closeOutside(event) {
+    if (menu.getAttribute('aria-expanded') === 'true' && !event.target.closest('.masthead')) close();
+  }
   nav.addEventListener('click', close);
+  document.querySelector('.brand').addEventListener('click', close);
+  document.addEventListener('focusin', closeOutside);
+  document.addEventListener('click', closeOutside);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
       close();
       menu.focus();
     }
-  });
-  document.addEventListener('click', event => {
-    if (!event.target.closest('.masthead')) close();
   });
 })();

@@ -1,7 +1,7 @@
 """Opt-in gallery test. Run with Python, Playwright and installed Google Chrome."""
 from collections import defaultdict
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -13,6 +13,8 @@ def check(page):
     requests = defaultdict(list)
     changed = None
     offline = False
+    mods_host = "mods.justloofy.dev"
+    mods_unavailable = False
 
     def respond(route):
         url = urlsplit(route.request.url)
@@ -32,6 +34,13 @@ def check(page):
         }
         if offline:
             return route.fulfill(status=503, headers=headers)
+        if url.hostname == mods_host and method == "GET" and "preview" in parse_qs(url.query):
+            if mods_unavailable:
+                return route.fulfill(status=503, headers=headers)
+            theme = parse_qs(url.query)["theme"][0]
+            return route.fulfill(headers=headers, content_type="text/html", body=f"""
+                <h1>Mods {theme}</h1>
+                <script>parent.postMessage({{type:'whimsy-mods-ready',theme:'{theme}'}}, '*')</script>""")
         if url.path.endswith("/xenon.png"):
             return route.fulfill(path=ROOT / "assets/previews/xenon.webp", headers=headers)
         route.fulfill(headers=headers, content_type="text/html",
@@ -86,6 +95,33 @@ def check(page):
     page.get_by_role("button", name="Clear search").click()
     expect(search).to_be_focused()
     expect(page.locator("#count")).to_have_text(str(len(names)))
+
+    # Themed previews swap immediately to the right snapshot, even after a
+    # successful HEAD but failed iframe GET. The project link stays clean.
+    search.fill(mods_host)
+    mods = page.locator(f'a.project[href="https://{mods_host}/"]')
+    day = mods.locator('[data-preview-theme="day"]')
+    night = mods.locator('[data-preview-theme="night"]')
+    rendered = mods.frame_locator("iframe.ready").locator("h1")
+    switch = page.locator("#theme")
+    expect(day).to_be_visible()
+    expect(night).to_be_hidden()
+    expect(rendered).to_have_text("Mods day")
+    mods_unavailable = True
+    with page.expect_response(lambda r: r.request.method == "GET" and r.status == 503):
+        switch.evaluate("button => button.click()")
+    expect(day).to_be_hidden()
+    expect(night).to_be_visible()
+    page.clock.fast_forward(21000)
+    expect(mods.locator("iframe")).to_have_count(0)
+    mods_unavailable = False
+    switch.evaluate("button => button.click()")
+    expect(rendered).to_have_text("Mods day")
+    switch.evaluate("button => button.click()")
+    expect(rendered).to_have_text("Mods night")
+    expect(mods.locator("iframe")).to_have_count(1)
+    switch.evaluate("button => button.click()")
+    search.fill("")
 
     offline = True
     with page.expect_response(lambda r: r.request.method == "HEAD" and r.status == 503):

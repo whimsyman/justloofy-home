@@ -72,12 +72,25 @@ function filterProjects() {
   noResults.hidden = visible !== 0;
   searchStatus.textContent = visible === 1 ? '1 project' : visible + ' projects';
 }
-search.parentElement.hidden = false;
-search.addEventListener('input', filterProjects);
-document.querySelector('#clear-search').addEventListener('click', () => {
+function clearSearch() {
   search.value = '';
   filterProjects();
   search.focus();
+}
+search.parentElement.hidden = false;
+search.addEventListener('input', filterProjects);
+document.querySelector('#clear-search').addEventListener('click', clearSearch);
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === 'Escape' && event.target === search && search.value) {
+    event.preventDefault();
+    clearSearch();
+  } else if (event.key === '/' && !event.target.isContentEditable && !event.target.matches('input, textarea, select')) {
+    event.preventDefault();
+    search.focus({ preventScroll: true });
+    search.select();
+    gallery.closest('section').scrollIntoView({ block: 'start' });
+  }
 });
 filterProjects();
 count.hidden = false;
@@ -114,6 +127,12 @@ function watchPreviews() {
       target.style.setProperty('--scale', contentRect.width / Number(width));
     }
   });
+  function start(box) {
+    const state = {};
+    active.set(box, state);
+    resize.observe(box);
+    refreshPreview(box, state);
+  }
   function release(box) {
     active.get(box)?.pending?.abort();
     active.delete(box);
@@ -123,17 +142,21 @@ function watchPreviews() {
   }
   const visible = new IntersectionObserver(entries => {
     for (const { target: box, isIntersecting } of entries) {
-      if (!isIntersecting) {
-        release(box);
-      } else if (!active.has(box)) {
-        const state = {};
-        active.set(box, state);
-        resize.observe(box);
-        refreshPreview(box, state);
-      }
+      if (!isIntersecting) release(box);
+      else if (!active.has(box)) start(box);
     }
   }, { rootMargin: '120px 0px' });
   for (const box of gallery.querySelectorAll('.preview:not([data-poster=""])')) visible.observe(box);
+  // Drop the old frame before the next paint. CSS has already selected the
+  // matching snapshot, which stays visible while the new frame loads.
+  const theme = new MutationObserver(() => {
+    for (const box of [...active.keys()]) {
+      if (!box.querySelector('[data-preview-theme]')) continue;
+      release(box);
+      start(box);
+    }
+  });
+  theme.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   function checkVisible() {
     if (!document.hidden) active.forEach((state, box) => refreshPreview(box, state));
   }
@@ -142,6 +165,7 @@ function watchPreviews() {
   return () => {
     clearInterval(clock);
     document.removeEventListener('visibilitychange', checkVisible);
+    theme.disconnect();
     visible.disconnect();
     resize.disconnect();
     for (const box of active.keys()) release(box);
@@ -154,10 +178,11 @@ async function refreshPreview(box, state) {
   const poster = box.dataset.poster;
   const url = new URL(poster || link.href);
   if (url.protocol !== 'https:' || url.origin === location.origin) return;
+  const theme = !poster && url.hostname === 'mods.justloofy.dev' ? root.dataset.theme : null;
   const controller = new AbortController();
   state.pending = controller;
   const timeout = setTimeout(() => controller.abort(), 20000);
-  let view;
+  let view, onReady;
   try {
     // A lightweight deployment check keeps an open gallery up to date without
     // periodically reloading every application or resetting its animations.
@@ -171,6 +196,7 @@ async function refreshPreview(box, state) {
       || String(Math.floor(Date.now() / 600000));
     if (version === state.version) return;
     url.searchParams.set('preview', Date.parse(version) || version);
+    if (theme) url.searchParams.set('theme', theme);
     const market = url.hostname === 'capflare.justloofy.dev';
     view = document.createElement(poster ? 'img' : 'iframe');
     view.className = 'live-view';
@@ -192,8 +218,18 @@ async function refreshPreview(box, state) {
     await new Promise((resolve, reject) => {
       controller.signal.addEventListener('abort', reject, { once: true });
       view.onerror = reject;
-      // Give the client apps a moment to render. Capflare also fetches a market feed.
-      view.onload = () => setTimeout(resolve, poster ? 0 : market ? 5000 : 600);
+      if (theme) {
+        // Even a failed iframe navigation fires load. Wait for the sandboxed
+        // Mods page (opaque origin) to confirm that it rendered this theme.
+        onReady = event => {
+          if (event.source === view.contentWindow && event.data?.type === 'whimsy-mods-ready'
+              && event.data.theme === theme) resolve();
+        };
+        window.addEventListener('message', onReady);
+      } else {
+        // Give the client apps a moment to render. Capflare also fetches a market feed.
+        view.onload = () => setTimeout(resolve, poster ? 0 : market ? 5000 : 600);
+      }
       view.src = url.href;
       box.append(view);
     });
@@ -207,6 +243,7 @@ async function refreshPreview(box, state) {
     // A slow or unavailable project leaves its previous preview in place.
     view?.remove();
   } finally {
+    if (onReady) window.removeEventListener('message', onReady);
     if (view) view.onload = view.onerror = null;
     clearTimeout(timeout);
     state.pending = null;

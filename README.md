@@ -2,7 +2,7 @@
 
 Steven’s homepage and the [Xenon](https://justloofy.dev/xenon/) team page. Browse live project previews in a grid or list, search the gallery by title, description or domain, and switch between day and night.
 
-[![Steven and a purple pixel cat sleeping on a computer](assets/share.jpg)](https://justloofy.dev/)
+[![Steven’s pixel-art coding room with a lavender cat asleep by the keyboard](assets/share.jpg)](https://justloofy.dev/)
 
 ## Adding a project
 
@@ -13,6 +13,8 @@ The refresh skips forks, duplicate URLs, source links, default README pages and 
 ## Live previews
 
 Cards start with a local screenshot. As they come into view, the browser checks each project and loads a sandboxed preview at the same desktop dimensions. The browser checks visible previews every minute and when the tab becomes active. A changed `Last-Modified` or exposed `ETag` triggers a reload of just that preview. Sites without either header get a new version every ten minutes. Hosting caches can delay detection.
+
+Whimsy Mods follows the homepage theme. The refresh saves day and night screenshots together. Switching themes shows the matching screenshot until the embedded page confirms it has rendered that theme. Opening the project still uses its regular URL and keeps its own theme preference.
 
 Xenon blocks embedding, so the gallery loads its own published Open Graph image and checks that image for changes. Sites with framing restrictions can supply a same-origin `og:image` for the same behavior. Sites that disallow cross-origin checks keep their local screenshots. Screenshots also work with JavaScript disabled or browser data saving enabled.
 
@@ -40,7 +42,7 @@ Add `--force` to retake every screenshot. To use bundled Chromium, run `uv run -
 - The Xenon page is plain HTML in `xenon/index.html`, with its layout in `xenon/xenon.css`. Update the “Last updated” line when its facts change.
 - Change individual titles and descriptions in `scripts/discover.py`. The default copy comes from the page and repository metadata.
 - Edit both themes in `style.css`. `theme.js` switches them on every page. The layout, music, search and sorting controls live in `site.js`.
-- The day and night landscapes in `assets` each have a separate portrait composition for screens up to 780 pixels wide.
+- The day and night coding rooms in `assets` each have a portrait layout for screens up to 640 pixels wide. Run `node scripts/rooms.mjs` with Node 24+ to redraw the source pixels. With FFmpeg on PATH, `node scripts/rooms.mjs ../WhimsyMods/public/assets` also renders the matching workshop for Whimsy Mods.
 - Run `uv run --python 3.13 --with-requirements scripts/requirements.txt -m scripts.share` to render the two 1200 × 630 link previews from the local pages.
 - The local fonts are Pixelify Sans and Nunito. See `assets/fonts` for licenses. The GitHub icon comes from [Simple Icons](https://simpleicons.org/).
 

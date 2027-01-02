@@ -11,8 +11,8 @@ body > :not(.masthead, .scene, main), main > :not(.scene),
 .masthead { background: transparent; border: 0; position: absolute; inset: 78px auto auto 64px; }
 .bar { width: auto; min-height: 0; }
 .brand { font-size: 36px; }
-.scene { height: 630px; border: 0; background-position-x: 73%; }
-.intro { width: auto; padding: 146px 0 0 64px; display: block; }
+.scene { height: 630px; border: 0; background-size: cover; }
+.intro { width: auto; padding: 165px 0 0 64px; display: block; }
 .greeting { width: 550px; }
 .greeting h1 { font-size: 73px; }
 .greeting p { font-size: 27px; width: 490px; line-height: 1.35; text-wrap: balance; }
